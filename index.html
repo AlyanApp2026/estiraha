@@ -34,6 +34,7 @@
       --muted: #b8ae99;
       --ink: #1b1915;
       --danger: #d9534f;
+      --success: #2ecc71;
       --radius: 14px;
       --control-h: 46px;
     }
@@ -203,6 +204,51 @@
       gap: 8px;
     }
 
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid rgba(197, 155, 56, 0.22);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+
+    .stat-box small {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-box strong {
+      font-size: 15px;
+      color: var(--gold-light);
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr 190px;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .field {
       margin-bottom: 12px;
       min-width: 0;
@@ -221,6 +267,7 @@
     input[type="number"],
     input[type="date"],
     input[type="url"],
+    input[type="search"],
     select,
     textarea {
       display: block;
@@ -284,14 +331,21 @@
       gap: 10px;
     }
 
-    .calc-box strong {
+    .calc-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+    }
+
+    .calc-item strong {
       color: var(--gold-light);
-      font-size: 16px;
+      font-size: 15.5px;
     }
 
     .btn-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 8px;
     }
 
@@ -359,6 +413,13 @@
       margin-bottom: 10px;
     }
 
+    .head-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .badge {
       background: rgba(245, 208, 118, 0.14);
       color: var(--gold-light);
@@ -367,6 +428,32 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .status-confirmed {
+      background: rgba(245, 208, 118, 0.14);
+      color: var(--gold-light);
+      border-color: rgba(245, 208, 118, 0.35);
+    }
+
+    .status-completed {
+      background: rgba(46, 204, 113, 0.15);
+      color: #6ee7a0;
+      border-color: rgba(46, 204, 113, 0.35);
+    }
+
+    .status-cancelled {
+      background: rgba(217, 83, 79, 0.16);
+      color: #ff8b88;
+      border-color: rgba(217, 83, 79, 0.35);
     }
 
     .meta-grid {
@@ -555,6 +642,33 @@
       max-width: calc(100vw - 24px);
       text-align: center;
     }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      .topbar,
+      #panel-bookings,
+      #panel-settings,
+      #panel-invoice .card,
+      .app-footer,
+      .toast {
+        display: none !important;
+      }
+      #panel-invoice {
+        display: block !important;
+      }
+      .container {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .invoice-sheet {
+        max-width: 100% !important;
+        border: 2px solid #c59b38 !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -608,7 +722,7 @@
             </div>
           </div>
 
-          <div class="grid-2">
+          <div class="grid-3">
             <div class="field">
               <label for="checkInDate">تاريخ الدخول</label>
               <input type="date" id="checkInDate" required />
@@ -616,6 +730,14 @@
             <div class="field">
               <label for="checkOutDate">تاريخ الخروج</label>
               <input type="date" id="checkOutDate" required />
+            </div>
+            <div class="field">
+              <label for="bookingStatus">حالة الحجز</label>
+              <select id="bookingStatus">
+                <option value="confirmed">مؤكد</option>
+                <option value="completed">مكتمل</option>
+                <option value="cancelled">ملغي</option>
+              </select>
             </div>
           </div>
 
@@ -635,8 +757,14 @@
           </div>
 
           <div class="calc-box">
-            <span>المبلغ المتبقي عند الدخول (يُحسب تلقائياً):</span>
-            <strong id="remainingPreview">0 ريال</strong>
+            <div class="calc-item">
+              <span>مدة الإقامة:</span>
+              <strong id="nightsPreview">1 ليلة</strong>
+            </div>
+            <div class="calc-item">
+              <span>المبلغ المتبقي عند الدخول:</span>
+              <strong id="remainingPreview">0 ريال</strong>
+            </div>
           </div>
 
           <div class="field">
@@ -656,6 +784,32 @@
           <span>قائمة الحجوزات المسجلة</span>
           <span class="badge" id="bookingsCountBadge">0 حجز</span>
         </h2>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <small>إجمالي الحجوزات الفعالة</small>
+            <strong id="statTotalAmount">0 ريال</strong>
+          </div>
+          <div class="stat-box">
+            <small>مجموع العربون المدفوع</small>
+            <strong id="statDepositAmount">0 ريال</strong>
+          </div>
+          <div class="stat-box">
+            <small>مجموع المتبقي عند الدخول</small>
+            <strong id="statRemainingAmount">0 ريال</strong>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="search" id="searchBookingsInput" placeholder="ابحث باسم الزائر، الجوال، أو رقم الفاتورة..." />
+          <select id="filterStatusSelect">
+            <option value="all">جميع الحالات</option>
+            <option value="confirmed">مؤكد</option>
+            <option value="completed">مكتمل</option>
+            <option value="cancelled">ملغي</option>
+          </select>
+        </div>
+
         <div id="bookingsList"></div>
       </div>
     </section>
@@ -671,6 +825,7 @@
           <button type="button" class="btn btn-whatsapp" id="btnSendPdfWhatsapp">إرسال PDF لجوال الزائر</button>
           <button type="button" class="btn btn-gold" id="btnSendWhatsappText">إرسال التفاصيل نصياً</button>
           <button type="button" class="btn btn-outline" id="btnCopyMessage">نسخ نص الرسالة</button>
+          <button type="button" class="btn btn-outline" id="btnPrintInvoice">طباعة الفاتورة</button>
         </div>
         <p class="helper-note" id="whatsappGuestTargetNote">
           سيتم توجيه الإرسال إلى جوال الزائر المحدد في الحجز. في الآيفون/الجوال اختر (واتساب) من قائمة المشاركة لإرسال ملف PDF مباشرة.
@@ -710,6 +865,18 @@
           </div>
         </form>
       </div>
+
+      <div class="card">
+        <h2 class="card-title">النسخ الاحتياطي واستعادة البيانات</h2>
+        <p class="helper-note" style="margin-top:0; margin-bottom:12px;">
+          احفظ نسخة احتياطية بصيغة JSON لبيانات الحجوزات والإعدادات، أو استعد نسخة محفوظة سابقاً.
+        </p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-gold" id="btnExportBackup">تصدير نسخة احتياطية</button>
+          <button type="button" class="btn btn-outline" id="btnImportBackup">استعادة نسخة احتياطية</button>
+          <input type="file" id="backupFileInput" accept="application/json,.json" style="display:none;" />
+        </div>
+      </div>
     </section>
 
     <footer class="app-footer" id="lockedAppFooter"></footer>
@@ -726,6 +893,12 @@
       BOOKINGS: "estiraha_web_bookings_v1",
       SETTINGS: "estiraha_web_settings_v1",
       SELECTED_ID: "estiraha_web_selected_booking_v1"
+    };
+
+    const STATUS_LABELS = {
+      confirmed: "مؤكد",
+      completed: "مكتمل",
+      cancelled: "ملغي"
     };
 
     const defaultSettings = {
@@ -805,7 +978,13 @@
     function loadBookings() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
-        return raw ? JSON.parse(raw) : [];
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list)
+          ? list.map((b) => ({
+              ...b,
+              status: STATUS_LABELS[b.status] ? b.status : "confirmed"
+            }))
+          : [];
       } catch {
         return [];
       }
@@ -845,6 +1024,23 @@
       return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10);
     }
 
+    function calculateNights(checkIn, checkOut) {
+      if (!checkIn || !checkOut) return 1;
+      const start = new Date(`${checkIn}T00:00:00`);
+      const end = new Date(`${checkOut}T00:00:00`);
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 1;
+      const diffDays = Math.round((end - start) / 86400000);
+      return Math.max(1, diffDays);
+    }
+
+    function formatNightsLabel(nights) {
+      const n = Math.max(1, Number(nights) || 1);
+      if (n === 1) return "ليلة واحدة";
+      if (n === 2) return "ليلتان";
+      if (n >= 3 && n <= 10) return `${n} ليالٍ`;
+      return `${n} ليلة`;
+    }
+
     function formatMoney(amount) {
       const num = Number(amount) || 0;
       const isInt = Math.abs(num % 1) < 1e-9;
@@ -862,12 +1058,18 @@
       return digits;
     }
 
-    function computeRemaining() {
+    function computeCalculations() {
       const total = parseFloat(document.getElementById("totalAmount").value) || 0;
       const deposit = parseFloat(document.getElementById("depositAmount").value) || 0;
       const remaining = Math.max(0, total - deposit);
       document.getElementById("remainingPreview").textContent = `${formatMoney(remaining)} ريال`;
-      return remaining;
+
+      const checkIn = document.getElementById("checkInDate").value;
+      const checkOut = document.getElementById("checkOutDate").value;
+      const nights = calculateNights(checkIn, checkOut);
+      document.getElementById("nightsPreview").textContent = formatNightsLabel(nights);
+
+      return { remaining, nights };
     }
 
     function switchTab(tabName) {
@@ -884,11 +1086,14 @@
 
     function buildWhatsappMessage(booking, settings) {
       const resortTitle = (settings.resortName || "الاستراحة").trim();
+      const nights = booking.nights || calculateNights(booking.checkInDate, booking.checkOutDate);
+      const statusText = STATUS_LABELS[booking.status] || "مؤكد";
       const lines = [
         `مرحباً ${booking.guestName}،`,
         `تم تأكيد حجزك في *${resortTitle}* (فاتورة رقم: ${booking.invoiceNumber}).`,
+        `• الحالة: ${statusText}`,
         `• الدخول: ${booking.checkInDate}`,
-        `• الخروج: ${booking.checkOutDate}`,
+        `• الخروج: ${booking.checkOutDate} (${formatNightsLabel(nights)})`,
         `• الإجمالي: ${formatMoney(booking.totalAmount)} ريال`,
         `• العربون المدفوع: ${formatMoney(booking.depositAmount)} ريال`,
         `• المتبقي عند الدخول: ${formatMoney(booking.remainingAmount)} ريال`,
@@ -1043,14 +1248,14 @@
 
       drawSectionTitle("بيانات الزائر والحجز");
 
+      const nights = booking.nights || calculateNights(booking.checkInDate, booking.checkOutDate);
+      const statusText = STATUS_LABELS[booking.status] || "مؤكد";
       const infoRows = [
-        `اسم الزائر: ${booking.guestName}`,
+        `اسم الزائر: ${booking.guestName}     —     الحالة: ${statusText}`,
         `رقم الجوال: ${booking.guestPhone}`,
-        `تاريخ الدخول: ${booking.checkInDate}     —     تاريخ الخروج: ${booking.checkOutDate}`
+        `الدخول: ${booking.checkInDate}   |   الخروج: ${booking.checkOutDate} (${formatNightsLabel(nights)})`
       ];
 
-      ctx.fillStyle = "#1b1915";
-      ctx.font = "18px Tahoma, Arial, sans-serif";
       infoRows.forEach((line) => {
         drawWrappedText(line, maxTextW, 32, "#1b1915", "18px Tahoma, Arial, sans-serif");
       });
@@ -1092,7 +1297,6 @@
       const locBoxStartY = y - 6;
       const locText = hasMaps ? settings.mapsUrl.trim() : "لم يتم تحديد رابط الموقع في الإعدادات";
 
-      // احتساب ارتفاع صندوق اللوكيشن بدقة قبل رسمه
       const tempLines = [];
       splitLongToken(locText, maxTextW - 12).forEach((tok) => {
         const words = tok.split(" ");
@@ -1318,11 +1522,12 @@
       document.getElementById("guestPhone").value = "";
       document.getElementById("checkInDate").value = todayISO();
       document.getElementById("checkOutDate").value = todayISO();
+      document.getElementById("bookingStatus").value = "confirmed";
       document.getElementById("totalAmount").value = "";
       document.getElementById("depositAmount").value = "";
       document.getElementById("insuranceAmount").value = "";
       document.getElementById("bookingNotes").value = "";
-      computeRemaining();
+      computeCalculations();
     }
 
     function startEditBooking(id) {
@@ -1339,11 +1544,12 @@
       document.getElementById("guestPhone").value = booking.guestPhone;
       document.getElementById("checkInDate").value = booking.checkInDate;
       document.getElementById("checkOutDate").value = booking.checkOutDate;
+      document.getElementById("bookingStatus").value = booking.status || "confirmed";
       document.getElementById("totalAmount").value = booking.totalAmount || "";
       document.getElementById("depositAmount").value = booking.depositAmount || "";
       document.getElementById("insuranceAmount").value = booking.insuranceAmount || "";
       document.getElementById("bookingNotes").value = booking.notes || "";
-      computeRemaining();
+      computeCalculations();
       switchTab("bookings");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1365,31 +1571,77 @@
       switchTab("invoice");
     }
 
+    function renderStats() {
+      const activeBookings = state.bookings.filter((b) => b.status !== "cancelled");
+      const totalSum = activeBookings.reduce((acc, b) => acc + (Number(b.totalAmount) || 0), 0);
+      const depositSum = activeBookings.reduce((acc, b) => acc + (Number(b.depositAmount) || 0), 0);
+      const remainingSum = activeBookings.reduce((acc, b) => acc + (Number(b.remainingAmount) || 0), 0);
+
+      document.getElementById("statTotalAmount").textContent = `${formatMoney(totalSum)} ريال`;
+      document.getElementById("statDepositAmount").textContent = `${formatMoney(depositSum)} ريال`;
+      document.getElementById("statRemainingAmount").textContent = `${formatMoney(remainingSum)} ريال`;
+    }
+
+    function getStatusBadgeHtml(status) {
+      const key = STATUS_LABELS[status] ? status : "confirmed";
+      const label = STATUS_LABELS[key];
+      const cls =
+        key === "completed"
+          ? "status-badge status-completed"
+          : key === "cancelled"
+          ? "status-badge status-cancelled"
+          : "status-badge status-confirmed";
+      return `<span class="${cls}">${escapeHtml(label)}</span>`;
+    }
+
     function renderBookingsList() {
+      renderStats();
+
       const listEl = document.getElementById("bookingsList");
       const badgeEl = document.getElementById("bookingsCountBadge");
-      badgeEl.textContent = `${state.bookings.length} حجز`;
+      const query = (document.getElementById("searchBookingsInput")?.value || "").trim().toLowerCase();
+      const statusFilter = document.getElementById("filterStatusSelect")?.value || "all";
 
-      if (!state.bookings.length) {
-        listEl.innerHTML = `<p style="color:var(--muted); margin:0;">لا توجد حجوزات مسجلة حتى الآن. أضف أول حجز من النموذج بالأعلى.</p>`;
+      const filtered = state.bookings.filter((b) => {
+        const matchesStatus = statusFilter === "all" || (b.status || "confirmed") === statusFilter;
+        const matchesQuery =
+          !query ||
+          String(b.guestName || "").toLowerCase().includes(query) ||
+          String(b.guestPhone || "").toLowerCase().includes(query) ||
+          String(b.invoiceNumber || "").toLowerCase().includes(query);
+        return matchesStatus && matchesQuery;
+      });
+
+      badgeEl.textContent = `${filtered.length} من ${state.bookings.length} حجز`;
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<p style="color:var(--muted); margin:0;">${
+          state.bookings.length
+            ? "لا توجد حجوزات مطابقة للبحث أو الفلتر الحالي."
+            : "لا توجد حجوزات مسجلة حتى الآن. أضف أول حجز من النموذج بالأعلى."
+        }</p>`;
         return;
       }
 
-      listEl.innerHTML = state.bookings
-        .map(
-          (b) => `
+      listEl.innerHTML = filtered
+        .map((b) => {
+          const nights = b.nights || calculateNights(b.checkInDate, b.checkOutDate);
+          return `
           <div class="booking-item">
             <div class="booking-head">
               <div>
                 <strong style="font-size:15.5px; color:var(--gold-light);">${escapeHtml(b.guestName)}</strong>
                 <span style="color:var(--muted); font-size:13px; margin-right:8px;">(${escapeHtml(b.guestPhone)})</span>
               </div>
-              <span class="badge">${escapeHtml(b.invoiceNumber)}</span>
+              <div class="head-badges">
+                ${getStatusBadgeHtml(b.status)}
+                <span class="badge">${escapeHtml(b.invoiceNumber)}</span>
+              </div>
             </div>
 
             <div class="meta-grid">
               <span>الدخول: <strong>${escapeHtml(b.checkInDate)}</strong></span>
-              <span>الخروج: <strong>${escapeHtml(b.checkOutDate)}</strong></span>
+              <span>الخروج: <strong>${escapeHtml(b.checkOutDate)} (${escapeHtml(formatNightsLabel(nights))})</strong></span>
               <span>الإجمالي: <strong>${formatMoney(b.totalAmount)} ريال</strong></span>
               <span>العربون: <strong>${formatMoney(b.depositAmount)} ريال</strong></span>
               <span>المتبقي: <strong>${formatMoney(b.remainingAmount)} ريال</strong></span>
@@ -1405,8 +1657,8 @@
               <button type="button" class="btn btn-danger" onclick="deleteBooking('${b.id}')">حذف</button>
             </div>
           </div>
-        `
-        )
+        `;
+        })
         .join("");
     }
 
@@ -1436,6 +1688,9 @@
         .join("");
 
       const booking = state.bookings.find((b) => b.id === state.selectedBookingId);
+      const nights = booking.nights || calculateNights(booking.checkInDate, booking.checkOutDate);
+      const statusText = STATUS_LABELS[booking.status] || "مؤكد";
+
       targetNoteEl.textContent =
         `جوال الزائر: ${booking.guestPhone || "غير مسجل"} — ملاحظة: متصفح الويب لا يفتح محادثة رقم محدد مع إرفاق ملف PDF تلقائياً دفعة واحدة؛ عند الضغط على (إرسال PDF لجوال الزائر) يُنسخ نص الرسالة ويُجهّز ملف PDF لتختار واتساب وتُرسله للزائر.`;
 
@@ -1471,11 +1726,15 @@
 
           <div class="inv-body">
             <div class="inv-sec-title">بيانات الزائر والحجز</div>
-            <div class="inv-row-line"><strong>اسم الزائر:</strong> ${escapeHtml(booking.guestName)}</div>
+            <div class="inv-row-line"><strong>اسم الزائر:</strong> ${escapeHtml(
+              booking.guestName
+            )} &nbsp;|&nbsp; <strong>الحالة:</strong> ${escapeHtml(statusText)}</div>
             <div class="inv-row-line"><strong>رقم الجوال:</strong> ${escapeHtml(booking.guestPhone)}</div>
             <div class="inv-row-line"><strong>تاريخ الدخول:</strong> ${escapeHtml(
               booking.checkInDate
-            )} &nbsp;&mdash;&nbsp; <strong>تاريخ الخروج:</strong> ${escapeHtml(booking.checkOutDate)}</div>
+            )} &nbsp;&mdash;&nbsp; <strong>تاريخ الخروج:</strong> ${escapeHtml(
+        booking.checkOutDate
+      )} (${escapeHtml(formatNightsLabel(nights))})</div>
 
             <div class="inv-sec-title">تفاصيل المبالغ المالية</div>
             <table class="money-table">
@@ -1525,6 +1784,61 @@
       `;
     }
 
+    function exportBackupJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        bookings: state.bookings,
+        settings: state.settings
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `estiraha-backup-${todayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      showToast("تم تصدير النسخة الاحتياطية");
+    }
+
+    function handleBackupFileImport(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (!Array.isArray(parsed.bookings)) {
+            showToast("ملف النسخة الاحتياطية غير صالح");
+            return;
+          }
+          state.bookings = parsed.bookings.map((b) => ({
+            ...b,
+            status: STATUS_LABELS[b.status] ? b.status : "confirmed"
+          }));
+          if (parsed.settings && typeof parsed.settings === "object") {
+            state.settings = {
+              resortName: parsed.settings.resortName ?? defaultSettings.resortName,
+              phoneNumber: parsed.settings.phoneNumber ?? "",
+              mapsUrl: parsed.settings.mapsUrl ?? "",
+              termsText: parsed.settings.termsText ?? defaultSettings.termsText
+            };
+          }
+          state.selectedBookingId = state.bookings[0]?.id || null;
+          localStorage.setItem(STORAGE_KEYS.SELECTED_ID, state.selectedBookingId || "");
+          saveBookings();
+          saveSettings();
+          renderHeaderAndSettingsForm();
+          renderBookingsList();
+          renderInvoiceSelectorAndPreview();
+          showToast("تمت استعادة النسخة الاحتياطية بنجاح");
+        } catch {
+          showToast("تعذر قراءة ملف النسخة الاحتياطية");
+        }
+      };
+      reader.readAsText(file);
+    }
+
     function escapeHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -1541,9 +1855,13 @@
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
-    ["totalAmount", "depositAmount"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", computeRemaining);
+    ["totalAmount", "depositAmount", "checkInDate", "checkOutDate"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", computeCalculations);
+      document.getElementById(id).addEventListener("change", computeCalculations);
     });
+
+    document.getElementById("searchBookingsInput").addEventListener("input", renderBookingsList);
+    document.getElementById("filterStatusSelect").addEventListener("change", renderBookingsList);
 
     document.getElementById("btnCancelEdit").addEventListener("click", resetBookingForm);
     document.getElementById("btnResetForm").addEventListener("click", resetBookingForm);
@@ -1562,6 +1880,8 @@
       const depositAmount = parseFloat(document.getElementById("depositAmount").value) || 0;
       const insuranceAmount = parseFloat(document.getElementById("insuranceAmount").value) || 0;
       const remainingAmount = Math.max(0, totalAmount - depositAmount);
+      const nights = calculateNights(checkInDate, checkOutDate);
+      const status = document.getElementById("bookingStatus").value || "confirmed";
 
       const record = {
         id: editingId || `bk_${Date.now()}`,
@@ -1570,6 +1890,8 @@
         guestPhone: document.getElementById("guestPhone").value.trim(),
         checkInDate,
         checkOutDate,
+        nights,
+        status,
         totalAmount,
         depositAmount,
         remainingAmount,
@@ -1606,6 +1928,16 @@
       showToast("تم حفظ إعدادات الاستراحة");
     });
 
+    document.getElementById("btnExportBackup").addEventListener("click", exportBackupJson);
+    document.getElementById("btnImportBackup").addEventListener("click", () => {
+      document.getElementById("backupFileInput").click();
+    });
+    document.getElementById("backupFileInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      handleBackupFileImport(file);
+      e.target.value = "";
+    });
+
     document.getElementById("invoiceBookingSelect").addEventListener("change", (e) => {
       state.selectedBookingId = e.target.value;
       localStorage.setItem(STORAGE_KEYS.SELECTED_ID, state.selectedBookingId);
@@ -1624,6 +1956,10 @@
       const msg = buildWhatsappMessage(booking, state.settings);
       const ok = await copyTextQuietly(msg);
       showToast(ok ? "تم نسخ نص الرسالة" : "تعذر النسخ تلقائياً");
+    });
+
+    document.getElementById("btnPrintInvoice").addEventListener("click", () => {
+      window.print();
     });
 
     renderHeaderAndSettingsForm();
