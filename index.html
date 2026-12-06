@@ -34,7 +34,6 @@
       --muted: #b8ae99;
       --ink: #1b1915;
       --danger: #d9534f;
-      --success: #2ecc71;
       --radius: 14px;
       --control-h: 46px;
     }
@@ -324,23 +323,22 @@
       border-radius: 12px;
       padding: 12px 14px;
       margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 10px;
     }
 
     .calc-item {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
       font-size: 13.5px;
     }
 
     .calc-item strong {
       color: var(--gold-light);
-      font-size: 15.5px;
+      font-size: 15px;
     }
 
     .btn-row {
@@ -430,11 +428,13 @@
       font-weight: 700;
     }
 
-    .status-badge {
+    .status-btn {
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
       border: 1px solid transparent;
     }
 
@@ -714,7 +714,7 @@
             </div>
             <div class="field">
               <label for="guestName">اسم الزائر</label>
-              <input type="text" id="guestName" placeholder="مثال: شاهين" required />
+              <input type="text" id="guestName" placeholder="مثال: شاهسن" required />
             </div>
             <div class="field">
               <label for="guestPhone">رقم جوال الزائر (سعودي)</label>
@@ -759,10 +759,14 @@
           <div class="calc-box">
             <div class="calc-item">
               <span>مدة الإقامة:</span>
-              <strong id="nightsPreview">1 ليلة</strong>
+              <strong id="nightsPreview">ليلة واحدة</strong>
             </div>
             <div class="calc-item">
-              <span>المبلغ المتبقي عند الدخول:</span>
+              <span>متوسط الليلة:</span>
+              <strong id="nightlyRatePreview">0 ريال</strong>
+            </div>
+            <div class="calc-item">
+              <span>المتبقي عند الدخول:</span>
               <strong id="remainingPreview">0 ريال</strong>
             </div>
           </div>
@@ -824,8 +828,8 @@
         <div class="btn-row">
           <button type="button" class="btn btn-whatsapp" id="btnSendPdfWhatsapp">إرسال PDF لجوال الزائر</button>
           <button type="button" class="btn btn-gold" id="btnSendWhatsappText">إرسال التفاصيل نصياً</button>
-          <button type="button" class="btn btn-outline" id="btnCopyMessage">نسخ نص الرسالة</button>
           <button type="button" class="btn btn-outline" id="btnPrintInvoice">طباعة الفاتورة</button>
+          <button type="button" class="btn btn-outline" id="btnCopyMessage">نسخ نص الرسالة</button>
         </div>
         <p class="helper-note" id="whatsappGuestTargetNote">
           سيتم توجيه الإرسال إلى جوال الزائر المحدد في الحجز. في الآيفون/الجوال اختر (واتساب) من قائمة المشاركة لإرسال ملف PDF مباشرة.
@@ -900,6 +904,8 @@
       completed: "مكتمل",
       cancelled: "ملغي"
     };
+
+    const STATUS_ORDER = ["confirmed", "completed", "cancelled"];
 
     const defaultSettings = {
       resortName: "استراحة شاهين",
@@ -1069,6 +1075,9 @@
       const nights = calculateNights(checkIn, checkOut);
       document.getElementById("nightsPreview").textContent = formatNightsLabel(nights);
 
+      const nightlyRate = total / nights;
+      document.getElementById("nightlyRatePreview").textContent = `${formatMoney(nightlyRate)} ريال`;
+
       return { remaining, nights };
     }
 
@@ -1146,6 +1155,170 @@
       } catch {
         return false;
       }
+    }
+
+    function printCurrentInvoice() {
+      const sheetEl = document.querySelector("#invoicePreviewContainer .invoice-sheet");
+      if (!sheetEl) {
+        showToast("اختر حجزاً لعرض الفاتورة أولاً");
+        return;
+      }
+
+      const printWindow = window.open("", "_blank", "width=820,height=1050");
+      if (printWindow && printWindow.document) {
+        printWindow.document.open();
+        printWindow.document.write(`
+          <!DOCTYPE html>
+          <html lang="ar" dir="rtl">
+          <head>
+            <meta charset="UTF-8" />
+            <title>طباعة الفاتورة</title>
+            <style>
+              body {
+                margin: 0;
+                padding: 16px;
+                background: #ffffff;
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+                color: #1b1915;
+              }
+              .invoice-sheet {
+                background: #faf7f0;
+                color: #1b1915;
+                border: 3px solid #c59b38;
+                border-radius: 8px;
+                overflow: hidden;
+                max-width: 720px;
+                margin: 0 auto;
+              }
+              .inv-header {
+                background: #14120d;
+                color: #f5d076;
+                padding: 18px 20px;
+                display: flex;
+                align-items: center;
+                gap: 14px;
+              }
+              .inv-logo-box {
+                width: 48px;
+                height: 48px;
+                border-radius: 12px;
+                background: #211d14;
+                border: 1.5px solid rgba(245, 208, 118, 0.5);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+              }
+              .inv-logo-box svg {
+                width: 28px;
+                height: 28px;
+              }
+              .inv-header h2 {
+                margin: 0 0 6px;
+                font-size: 21px;
+              }
+              .inv-header p {
+                margin: 0;
+                font-size: 13px;
+                color: #f6efe0;
+              }
+              .inv-body {
+                padding: 18px 20px;
+              }
+              .inv-sec-title {
+                color: #8a6414;
+                font-size: 15px;
+                font-weight: 700;
+                margin: 16px 0 8px;
+                border-bottom: 1px solid #e2d3b0;
+                padding-bottom: 4px;
+              }
+              .inv-sec-title:first-child {
+                margin-top: 0;
+              }
+              .inv-row-line {
+                font-size: 14px;
+                margin: 6px 0;
+                color: #22201c;
+                overflow-wrap: anywhere;
+              }
+              .money-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 8px;
+                font-size: 14px;
+              }
+              .money-table td {
+                border: 1px solid #d5b974;
+                padding: 10px 12px;
+              }
+              .money-table tr:nth-child(even) {
+                background: #f1e8d2;
+              }
+              .money-table tr:nth-child(odd) {
+                background: #fffdf9;
+              }
+              .money-table td:last-child {
+                text-align: left;
+                font-weight: 700;
+                direction: ltr;
+              }
+              .inv-location-box {
+                background: #f5efe0;
+                border: 1px solid #d5b974;
+                border-radius: 8px;
+                padding: 10px 12px;
+                margin-top: 6px;
+              }
+              .inv-link {
+                color: #0b57d0;
+                text-decoration: underline;
+                overflow-wrap: anywhere;
+                word-break: break-all;
+                font-size: 13px;
+                line-height: 1.5;
+                display: inline-block;
+              }
+              .inv-notes {
+                white-space: pre-line;
+                overflow-wrap: anywhere;
+                font-size: 13.5px;
+                line-height: 1.65;
+                color: #22201c;
+              }
+              .inv-footer {
+                text-align: center;
+                font-size: 12px;
+                color: #5c5342;
+                padding: 12px;
+                border-top: 1px solid #e6dbc2;
+                background: #f7f2e6;
+                line-height: 1.7;
+                font-weight: 600;
+              }
+              @media print {
+                body { padding: 0; }
+              }
+            </style>
+          </head>
+          <body>
+            ${sheetEl.outerHTML}
+            <script>
+              window.addEventListener("load", function () {
+                setTimeout(function () {
+                  window.print();
+                }, 200);
+              });
+            <\/script>
+          </body>
+          </html>
+        `);
+        printWindow.document.close();
+        printWindow.focus();
+        return;
+      }
+
+      window.print();
     }
 
     function renderInvoiceToPngDataUrl(booking, settings) {
@@ -1554,6 +1727,20 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function cycleBookingStatus(id) {
+      const booking = state.bookings.find((b) => b.id === id);
+      if (!booking) return;
+      const currentIdx = STATUS_ORDER.indexOf(booking.status || "confirmed");
+      const nextStatus = STATUS_ORDER[(currentIdx + 1) % STATUS_ORDER.length];
+      booking.status = nextStatus;
+      saveBookings();
+      renderBookingsList();
+      if (state.selectedBookingId === id) {
+        renderInvoiceSelectorAndPreview();
+      }
+      showToast(`تم تغيير الحالة إلى: ${STATUS_LABELS[nextStatus]}`);
+    }
+
     function deleteBooking(id) {
       state.bookings = state.bookings.filter((b) => b.id !== id);
       saveBookings();
@@ -1582,16 +1769,16 @@
       document.getElementById("statRemainingAmount").textContent = `${formatMoney(remainingSum)} ريال`;
     }
 
-    function getStatusBadgeHtml(status) {
+    function getStatusButtonHtml(id, status) {
       const key = STATUS_LABELS[status] ? status : "confirmed";
       const label = STATUS_LABELS[key];
       const cls =
         key === "completed"
-          ? "status-badge status-completed"
+          ? "status-btn status-completed"
           : key === "cancelled"
-          ? "status-badge status-cancelled"
-          : "status-badge status-confirmed";
-      return `<span class="${cls}">${escapeHtml(label)}</span>`;
+          ? "status-btn status-cancelled"
+          : "status-btn status-confirmed";
+      return `<button type="button" class="${cls}" title="اضغط لتغيير الحالة" onclick="cycleBookingStatus('${id}')">${escapeHtml(label)}</button>`;
     }
 
     function renderBookingsList() {
@@ -1634,7 +1821,7 @@
                 <span style="color:var(--muted); font-size:13px; margin-right:8px;">(${escapeHtml(b.guestPhone)})</span>
               </div>
               <div class="head-badges">
-                ${getStatusBadgeHtml(b.status)}
+                ${getStatusButtonHtml(b.id, b.status)}
                 <span class="badge">${escapeHtml(b.invoiceNumber)}</span>
               </div>
             </div>
@@ -1958,9 +2145,7 @@
       showToast(ok ? "تم نسخ نص الرسالة" : "تعذر النسخ تلقائياً");
     });
 
-    document.getElementById("btnPrintInvoice").addEventListener("click", () => {
-      window.print();
-    });
+    document.getElementById("btnPrintInvoice").addEventListener("click", printCurrentInvoice);
 
     renderHeaderAndSettingsForm();
     resetBookingForm();
