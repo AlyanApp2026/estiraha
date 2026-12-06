@@ -1,0 +1,1047 @@
+أنا
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14120D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="إدارة الاستراحة" />
+  <title>إدارة الاستراحة — نسخة الويب</title>
+  <style>
+    :root {
+      --bg: #0f0d09;
+      --surface: #18150f;
+      --surface-2: #211d14;
+      --paper: #faf7f0;
+      --paper-row: #f1e8d2;
+      --gold: #c59b38;
+      --gold-light: #f5d076;
+      --gold-dark: #8a6414;
+      --text: #f6efe0;
+      --muted: #b8ae99;
+      --ink: #1b1915;
+      --danger: #d9534f;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top, #1f1a10 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    .topbar {
+      background: #14120d;
+      border-bottom: 1px solid rgba(197, 155, 56, 0.35);
+      padding: 16px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid rgba(197, 155, 56, 0.25);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #14120d;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 18px auto 0;
+      padding: 0 14px;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(197, 155, 56, 0.28);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 16px;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(197, 155, 56, 0.32);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold-light);
+    }
+
+    textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    .calc-box {
+      background: rgba(197, 155, 56, 0.09);
+      border: 1px dashed rgba(197, 155, 56, 0.45);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .calc-box strong {
+      color: var(--gold-light);
+      font-size: 15px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.18s;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #14120d;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--gold-light);
+      border: 1px solid rgba(197, 155, 56, 0.45);
+    }
+
+    .btn-whatsapp {
+      background: #1fa855;
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: rgba(217, 83, 79, 0.16);
+      color: #ff8b88;
+      border: 1px solid rgba(217, 83, 79, 0.35);
+    }
+
+    .booking-item {
+      background: var(--surface-2);
+      border: 1px solid rgba(197, 155, 56, 0.22);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .booking-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      background: rgba(245, 208, 118, 0.14);
+      color: var(--gold-light);
+      border: 1px solid rgba(245, 208, 118, 0.35);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 14px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .meta-grid span strong {
+      color: var(--text);
+    }
+
+    .invoice-sheet {
+      background: var(--paper);
+      color: var(--ink);
+      border: 3px solid var(--gold);
+      border-radius: 6px;
+      overflow: hidden;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .inv-header {
+      background: #14120d;
+      color: var(--gold-light);
+      padding: 18px 22px;
+    }
+
+    .inv-header h2 {
+      margin: 0 0 6px;
+      font-size: 22px;
+    }
+
+    .inv-header p {
+      margin: 0;
+      font-size: 13px;
+      color: #f6efe0;
+    }
+
+    .inv-body {
+      padding: 20px 22px;
+    }
+
+    .inv-sec-title {
+      color: var(--gold-dark);
+      font-size: 15px;
+      font-weight: 700;
+      margin: 16px 0 8px;
+      border-bottom: 1px solid #e2d3b0;
+      padding-bottom: 4px;
+    }
+
+    .inv-sec-title:first-child {
+      margin-top: 0;
+    }
+
+    .inv-row-line {
+      font-size: 13.5px;
+      margin: 5px 0;
+      color: #22201c;
+    }
+
+    .money-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 13.5px;
+    }
+
+    .money-table td {
+      border: 1px solid #d5b974;
+      padding: 9px 12px;
+    }
+
+    .money-table tr:nth-child(even) {
+      background: var(--paper-row);
+    }
+
+    .money-table tr:nth-child(odd) {
+      background: #fffdf9;
+    }
+
+    .money-table td:last-child {
+      text-align: left;
+      font-weight: 700;
+      direction: ltr;
+    }
+
+    .inv-link {
+      color: #0b57d0;
+      text-decoration: underline;
+      word-break: break-all;
+      font-size: 13px;
+      display: block;
+      margin-top: 4px;
+    }
+
+    .inv-notes {
+      white-space: pre-line;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #22201c;
+    }
+
+    .inv-footer {
+      text-align: center;
+      font-size: 11.5px;
+      color: #776d59;
+      padding: 12px;
+      border-top: 1px solid #e6dbc2;
+      background: #f7f2e6;
+      line-height: 1.6;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #14120d;
+      color: var(--gold-light);
+      border: 1px solid var(--gold);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 50;
+      display: none;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .topbar, .no-print, .toast {
+        display: none !important;
+      }
+      .container, .card {
+        margin: 0;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+        background: transparent;
+      }
+      .panel {
+        display: none !important;
+      }
+      #panel-invoice {
+        display: block !important;
+      }
+      .invoice-sheet {
+        max-width: 100%;
+        border: 2px solid #c59b38;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1 id="headerResortName">إدارة الاستراحة</h1>
+        <p>نظام إدارة الحجوزات والفواتير والواتساب — يعمل على الآيفون والويب</p>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="bookings">الحجوزات</button>
+        <button class="tab-btn" data-tab="invoice">الفاتورة</button>
+        <button class="tab-btn" data-tab="settings">الإعدادات</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="panel-bookings" class="panel active">
+      <div class="card">
+        <h2 class="card-title">
+          <span id="formTitle">تسجيل حجز جديد</span>
+          <button type="button" class="btn btn-outline" id="btnCancelEdit" style="display:none;">إلغاء التعديل</button>
+        </h2>
+
+        <form id="bookingForm">
+          <input type="hidden" id="editingId" />
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="invoiceNumber">رقم الفاتورة</label>
+              <input type="text" id="invoiceNumber" required />
+            </div>
+            <div class="field">
+              <label for="guestName">اسم الزائر</label>
+              <input type="text" id="guestName" placeholder="مثال: مقعد" required />
+            </div>
+            <div class="field">
+              <label for="guestPhone">رقم جوال الزائر (سعودي)</label>
+              <input type="tel" id="guestPhone" placeholder="05xxxxxxxx" required />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="checkInDate">تاريخ الدخول</label>
+              <input type="date" id="checkInDate" required />
+            </div>
+            <div class="field">
+              <label for="checkOutDate">تاريخ الخروج</label>
+              <input type="date" id="checkOutDate" required />
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="totalAmount">إجمالي مبلغ الحجز (ريال)</label>
+              <input type="number" step="0.01" min="0" id="totalAmount" value="0" required />
+            </div>
+            <div class="field">
+              <label for="depositAmount">مبلغ العربون المدفوع (ريال)</label>
+              <input type="number" step="0.01" min="0" id="depositAmount" value="0" required />
+            </div>
+            <div class="field">
+              <label for="insuranceAmount">مبلغ التأمين المسترد (ريال)</label>
+              <input type="number" step="0.01" min="0" id="insuranceAmount" value="0" required />
+            </div>
+          </div>
+
+          <div class="calc-box">
+            <span>المبلغ المتبقي عند الدخول (يُحسب تلقائياً):</span>
+            <strong id="remainingPreview">0 ريال</strong>
+          </div>
+
+          <div class="field">
+            <label for="bookingNotes">ملاحظات إضافية (اختياري)</label>
+            <textarea id="bookingNotes" placeholder="أدخل أي ملاحظات خاصة بالزائر أو الحجز..."></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-gold" id="btnSaveBooking">حفظ الحجز</button>
+            <button type="button" class="btn btn-outline" id="btnResetForm">تفريغ الحقول</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">
+          <span>قائمة الحجوزات المسجلة</span>
+          <span class="badge" id="bookingsCountBadge">0 حجز</span>
+        </h2>
+        <div id="bookingsList"></div>
+      </div>
+    </section>
+
+    <section id="panel-invoice" class="panel">
+      <div class="card no-print">
+        <h2 class="card-title">إجراءات الفاتورة والواتساب</h2>
+        <div class="field">
+          <label for="invoiceBookingSelect">اختر الحجز لعرض فاتورته</label>
+          <select id="invoiceBookingSelect"></select>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-gold" id="btnPrintPdf">طباعة / حفظ PDF</button>
+          <button type="button" class="btn btn-whatsapp" id="btnSendWhatsappText">إرسال التفاصيل عبر واتساب</button>
+          <button type="button" class="btn btn-outline" id="btnOpenWaChat">فتح محادثة الزائر مباشرة</button>
+          <button type="button" class="btn btn-outline" id="btnCopyMessage">نسخ نص الرسالة</button>
+        </div>
+      </div>
+
+      <div id="invoicePreviewContainer"></div>
+    </section>
+
+    <section id="panel-settings" class="panel">
+      <div class="card">
+        <h2 class="card-title">إعدادات الاستراحة</h2>
+        <form id="settingsForm">
+          <div class="grid-2">
+            <div class="field">
+              <label for="resortName">اسم الاستراحة</label>
+              <input type="text" id="resortName" placeholder="مثال: استراحة شاهين" />
+            </div>
+            <div class="field">
+              <label for="resortPhone">جوال الاستراحة</label>
+              <input type="tel" id="resortPhone" placeholder="05xxxxxxxx" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="mapsUrl">رابط الموقع على الخرائط (Google Maps)</label>
+            <input type="url" id="mapsUrl" placeholder="https://maps.app.goo.gl/..." />
+          </div>
+
+          <div class="field">
+            <label for="termsText">شروط الحجز وسياسة التأمين</label>
+            <textarea id="termsText" placeholder="مثال: يلتزم المستأجر بتسليم الاستراحة بحالتها، ويُعاد مبلغ التأمين بعد المعاينة."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="designCredit">حقوق التصميم</label>
+            <input type="text" id="designCredit" placeholder="تصميم ابو فهد 0554727575" />
+          </div>
+
+          <button type="submit" class="btn btn-gold">حفظ الإعدادات</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEYS = {
+      BOOKINGS: "estiraha_web_bookings_v1",
+      SETTINGS: "estiraha_web_settings_v1",
+      SELECTED_ID: "estiraha_web_selected_booking_v1"
+    };
+
+    const defaultSettings = {
+      resortName: "استراحة شاهين",
+      phoneNumber: "",
+      mapsUrl: "",
+      termsText: "يلتزم المستأجر بتسليم الاستراحة بحالتها، ويُعاد مبلغ التأمين بعد المعاينة.",
+      designCredit: "تصميم ابو فهد 0554727575"
+    };
+
+    let state = {
+      bookings: loadBookings(),
+      settings: loadSettings(),
+      selectedBookingId: localStorage.getItem(STORAGE_KEYS.SELECTED_ID) || null
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        el.style.display = "none";
+      }, 2500);
+    }
+
+    function loadBookings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        return raw ? { ...defaultSettings, ...JSON.parse(raw) } : { ...defaultSettings };
+      } catch {
+        return { ...defaultSettings };
+      }
+    }
+
+    function saveBookings() {
+      localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(state.bookings));
+    }
+
+    function saveSettings() {
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+    }
+
+    function generateInvoiceNumber() {
+      const rnd = Math.floor(100000 + Math.random() * 900000);
+      return `INV-${rnd}`;
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function formatMoney(amount) {
+      const num = Number(amount) || 0;
+      const isInt = Math.abs(num % 1) < 1e-9;
+      return num.toLocaleString("en-US", {
+        minimumFractionDigits: isInt ? 0 : 2,
+        maximumFractionDigits: isInt ? 0 : 2
+      });
+    }
+
+    function normalizeSaPhone(rawPhone) {
+      const digits = String(rawPhone || "").replace(/\D/g, "");
+      if (digits.startsWith("966")) return digits;
+      if (digits.startsWith("05") && digits.length === 10) return "966" + digits.slice(1);
+      if (digits.startsWith("5") && digits.length === 9) return "966" + digits;
+      return digits;
+    }
+
+    function computeRemaining() {
+      const total = parseFloat(document.getElementById("totalAmount").value) || 0;
+      const deposit = parseFloat(document.getElementById("depositAmount").value) || 0;
+      const remaining = Math.max(0, total - deposit);
+      document.getElementById("remainingPreview").textContent = `${formatMoney(remaining)} ريال`;
+      return remaining;
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".panel").forEach((panel) => {
+        panel.classList.toggle("active", panel.id === `panel-${tabName}`);
+      });
+      if (tabName === "invoice") {
+        renderInvoiceSelectorAndPreview();
+      }
+    }
+
+    function buildWhatsappMessage(booking, settings) {
+      const resortTitle = (settings.resortName || "الاستراحة").trim();
+      const lines = [
+        `مرحباً ${booking.guestName}،`,
+        `تم تأكيد حجزك في *${resortTitle}* (فاتورة رقم: ${booking.invoiceNumber}).`,
+        `• الدخول: ${booking.checkInDate}`,
+        `• الخروج: ${booking.checkOutDate}`,
+        `• الإجمالي: ${formatMoney(booking.totalAmount)} ريال`,
+        `• العربون المدفوع: ${formatMoney(booking.depositAmount)} ريال`,
+        `• المتبقي عند الدخول: ${formatMoney(booking.remainingAmount)} ريال`,
+        `• مبلغ التأمين: ${formatMoney(booking.insuranceAmount)} ريال`
+      ];
+      if (settings.mapsUrl && settings.mapsUrl.trim()) {
+        lines.push(`• موقع الاستراحة على الخرائط:\n${settings.mapsUrl.trim()}`);
+      }
+      if (booking.notes && booking.notes.trim()) {
+        lines.push(`• ملاحظات: ${booking.notes.trim()}`);
+      }
+      return lines.join("\n");
+    }
+
+    function openWhatsappWithBooking(bookingId) {
+      const booking = state.bookings.find((b) => b.id === bookingId);
+      if (!booking) return;
+
+      const phone = normalizeSaPhone(booking.guestPhone);
+      if (!phone) {
+        showToast("أدخل رقم جوال الزائر أولاً");
+        return;
+      }
+
+      const text = encodeURIComponent(buildWhatsappMessage(booking, state.settings));
+      const url = `https://wa.me/${phone}?text=${text}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function renderHeaderAndSettingsForm() {
+      document.getElementById("headerResortName").textContent =
+        state.settings.resortName?.trim() || "إدارة الاستراحة";
+      document.getElementById("resortName").value = state.settings.resortName || "";
+      document.getElementById("resortPhone").value = state.settings.phoneNumber || "";
+      document.getElementById("mapsUrl").value = state.settings.mapsUrl || "";
+      document.getElementById("termsText").value = state.settings.termsText || "";
+      document.getElementById("designCredit").value = state.settings.designCredit || "";
+    }
+
+    function resetBookingForm() {
+      document.getElementById("editingId").value = "";
+      document.getElementById("formTitle").textContent = "تسجيل حجز جديد";
+      document.getElementById("btnCancelEdit").style.display = "none";
+      document.getElementById("btnSaveBooking").textContent = "حفظ الحجز";
+      document.getElementById("invoiceNumber").value = generateInvoiceNumber();
+      document.getElementById("guestName").value = "";
+      document.getElementById("guestPhone").value = "";
+      document.getElementById("checkInDate").value = todayISO();
+      document.getElementById("checkOutDate").value = todayISO();
+      document.getElementById("totalAmount").value = "0";
+      document.getElementById("depositAmount").value = "0";
+      document.getElementById("insuranceAmount").value = "0";
+      document.getElementById("bookingNotes").value = "";
+      computeRemaining();
+    }
+
+    function startEditBooking(id) {
+      const booking = state.bookings.find((b) => b.id === id);
+      if (!booking) return;
+
+      document.getElementById("editingId").value = booking.id;
+      document.getElementById("formTitle").textContent = `تعديل الحجز (${booking.invoiceNumber})`;
+      document.getElementById("btnCancelEdit").style.display = "inline-flex";
+      document.getElementById("btnSaveBooking").textContent = "تحديث الحجز";
+
+      document.getElementById("invoiceNumber").value = booking.invoiceNumber;
+      document.getElementById("guestName").value = booking.guestName;
+      document.getElementById("guestPhone").value = booking.guestPhone;
+      document.getElementById("checkInDate").value = booking.checkInDate;
+      document.getElementById("checkOutDate").value = booking.checkOutDate;
+      document.getElementById("totalAmount").value = booking.totalAmount;
+      document.getElementById("depositAmount").value = booking.depositAmount;
+      document.getElementById("insuranceAmount").value = booking.insuranceAmount;
+      document.getElementById("bookingNotes").value = booking.notes || "";
+      computeRemaining();
+      switchTab("bookings");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteBooking(id) {
+      state.bookings = state.bookings.filter((b) => b.id !== id);
+      saveBookings();
+      if (state.selectedBookingId === id) {
+        state.selectedBookingId = state.bookings[0]?.id || null;
+        localStorage.setItem(STORAGE_KEYS.SELECTED_ID, state.selectedBookingId || "");
+      }
+      renderBookingsList();
+      showToast("تم حذف الحجز");
+    }
+
+    function openInvoiceForBooking(id) {
+      state.selectedBookingId = id;
+      localStorage.setItem(STORAGE_KEYS.SELECTED_ID, id);
+      switchTab("invoice");
+    }
+
+    function renderBookingsList() {
+      const listEl = document.getElementById("bookingsList");
+      const badgeEl = document.getElementById("bookingsCountBadge");
+      badgeEl.textContent = `${state.bookings.length} حجز`;
+
+      if (!state.bookings.length) {
+        listEl.innerHTML = `<p style="color:var(--muted); margin:0;">لا توجد حجوزات مسجلة حتى الآن. أضف أول حجز من النموذج بالأعلى.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = state.bookings
+        .map(
+          (b) => `
+          <div class="booking-item">
+            <div class="booking-head">
+              <div>
+                <strong style="font-size:15.5px; color:var(--gold-light);">${escapeHtml(b.guestName)}</strong>
+                <span style="color:var(--muted); font-size:13px; margin-right:8px;">(${escapeHtml(b.guestPhone)})</span>
+              </div>
+              <span class="badge">${escapeHtml(b.invoiceNumber)}</span>
+            </div>
+
+            <div class="meta-grid">
+              <span>الدخول: <strong>${escapeHtml(b.checkInDate)}</strong></span>
+              <span>الخروج: <strong>${escapeHtml(b.checkOutDate)}</strong></span>
+              <span>الإجمالي: <strong>${formatMoney(b.totalAmount)} ريال</strong></span>
+              <span>العربون: <strong>${formatMoney(b.depositAmount)} ريال</strong></span>
+              <span>المتبقي: <strong>${formatMoney(b.remainingAmount)} ريال</strong></span>
+              <span>التأمين: <strong>${formatMoney(b.insuranceAmount)} ريال</strong></span>
+            </div>
+
+            ${b.notes ? `<p style="margin:0 0 12px; font-size:13px; color:#e6decb;">ملاحظات: ${escapeHtml(b.notes)}</p>` : ""}
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-gold" onclick="openInvoiceForBooking('${b.id}')">عرض الفاتورة</button>
+              <button type="button" class="btn btn-whatsapp" onclick="openWhatsappWithBooking('${b.id}')">واتساب</button>
+              <button type="button" class="btn btn-outline" onclick="startEditBooking('${b.id}')">تعديل</button>
+              <button type="button" class="btn btn-danger" onclick="deleteBooking('${b.id}')">حذف</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function renderInvoiceSelectorAndPreview() {
+      const selectEl = document.getElementById("invoiceBookingSelect");
+      const previewEl = document.getElementById("invoicePreviewContainer");
+
+      if (!state.bookings.length) {
+        selectEl.innerHTML = `<option value="">لا توجد حجوزات</option>`;
+        previewEl.innerHTML = `<div class="card"><p style="color:var(--muted); margin:0;">أضف حجزاً أولاً لتوليد وعرض الفاتورة.</p></div>`;
+        return;
+      }
+
+      if (!state.selectedBookingId || !state.bookings.some((b) => b.id === state.selectedBookingId)) {
+        state.selectedBookingId = state.bookings[0].id;
+      }
+
+      selectEl.innerHTML = state.bookings
+        .map(
+          (b) =>
+            `<option value="${b.id}" ${b.id === state.selectedBookingId ? "selected" : ""}>${escapeHtml(
+              b.invoiceNumber
+            )} — ${escapeHtml(b.guestName)} (${escapeHtml(b.checkInDate)})</option>`
+        )
+        .join("");
+
+      const booking = state.bookings.find((b) => b.id === state.selectedBookingId);
+      const s = state.settings;
+      const resortTitle = (s.resortName || "استراحة").trim();
+      const creditText = (s.designCredit || "تصميم ابو فهد 0554727575").trim();
+      const notesCombined = [
+        booking.notes?.trim() ? `ملاحظات إضافية: ${booking.notes.trim()}` : "",
+        s.termsText?.trim() ? `شروط الحجز: ${s.termsText.trim()}` : ""
+      ]
+        .filter(Boolean)
+        .join("\n");
+
+      previewEl.innerHTML = `
+        <div class="invoice-sheet">
+          <div class="inv-header">
+            <h2>${escapeHtml(resortTitle)}</h2>
+            <p>فاتورة حجز رقم: ${escapeHtml(booking.invoiceNumber)} &nbsp;|&nbsp; جوال الاستراحة: ${escapeHtml(
+              s.phoneNumber || "-"
+            )}</p>
+          </div>
+
+          <div class="inv-body">
+            <div class="inv-sec-title">بيانات الزائر والحجز</div>
+            <div class="inv-row-line"><strong>اسم الزائر:</strong> ${escapeHtml(booking.guestName)}</div>
+            <div class="inv-row-line"><strong>رقم الجوال:</strong> ${escapeHtml(booking.guestPhone)}</div>
+            <div class="inv-row-line"><strong>تاريخ الدخول:</strong> ${escapeHtml(
+              booking.checkInDate
+            )} &nbsp;&mdash;&nbsp; <strong>تاريخ الخروج:</strong> ${escapeHtml(booking.checkOutDate)}</div>
+
+            <div class="inv-sec-title">تفاصيل المبالغ المالية</div>
+            <table class="money-table">
+              <tr>
+                <td>إجمالي مبلغ الحجز</td>
+                <td>${formatMoney(booking.totalAmount)} ريال</td>
+              </tr>
+              <tr>
+                <td>مبلغ العربون المدفوع</td>
+                <td>${formatMoney(booking.depositAmount)} ريال</td>
+              </tr>
+              <tr>
+                <td>المبلغ المتبقي عند الدخول</td>
+                <td>${formatMoney(booking.remainingAmount)} ريال</td>
+              </tr>
+              <tr>
+                <td>مبلغ التأمين المسترد</td>
+                <td>${formatMoney(booking.insuranceAmount)} ريال</td>
+              </tr>
+            </table>
+
+            <div class="inv-sec-title">موقع الاستراحة على الخرائط (اللوكيشن)</div>
+            ${
+              s.mapsUrl && s.mapsUrl.trim()
+                ? `<a class="inv-link" href="${escapeAttr(s.mapsUrl.trim())}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+                    s.mapsUrl.trim()
+                  )}</a>`
+                : `<div class="inv-row-line">لم يتم تحديد رابط الموقع في الإعدادات</div>`
+            }
+
+            ${
+              notesCombined
+                ? `<div class="inv-sec-title">ملاحظات وشروط الحجز</div><div class="inv-notes">${escapeHtml(
+                    notesCombined
+                  )}</div>`
+                : ""
+            }
+          </div>
+
+          <div class="inv-footer">
+            <div>تم إصدار الفاتورة إلكترونياً عبر نظام إدارة الاستراحة</div>
+            ${creditText ? `<div>${escapeHtml(creditText)}</div>` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    ["totalAmount", "depositAmount"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", computeRemaining);
+    });
+
+    document.getElementById("btnCancelEdit").addEventListener("click", resetBookingForm);
+    document.getElementById("btnResetForm").addEventListener("click", resetBookingForm);
+
+    document.getElementById("bookingForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const editingId = document.getElementById("editingId").value;
+      const totalAmount = parseFloat(document.getElementById("totalAmount").value) || 0;
+      const depositAmount = parseFloat(document.getElementById("depositAmount").value) || 0;
+      const insuranceAmount = parseFloat(document.getElementById("insuranceAmount").value) || 0;
+      const remainingAmount = Math.max(0, totalAmount - depositAmount);
+
+      const record = {
+        id: editingId || `bk_${Date.now()}`,
+        invoiceNumber: document.getElementById("invoiceNumber").value.trim() || generateInvoiceNumber(),
+        guestName: document.getElementById("guestName").value.trim(),
+        guestPhone: document.getElementById("guestPhone").value.trim(),
+        checkInDate: document.getElementById("checkInDate").value,
+        checkOutDate: document.getElementById("checkOutDate").value,
+        totalAmount,
+        depositAmount,
+        remainingAmount,
+        insuranceAmount,
+        notes: document.getElementById("bookingNotes").value.trim()
+      };
+
+      if (editingId) {
+        state.bookings = state.bookings.map((b) => (b.id === editingId ? record : b));
+        showToast("تم تحديث الحجز بنجاح");
+      } else {
+        state.bookings.unshift(record);
+        showToast("تم حفظ الحجز بنجاح");
+      }
+
+      state.selectedBookingId = record.id;
+      localStorage.setItem(STORAGE_KEYS.SELECTED_ID, record.id);
+      saveBookings();
+      renderBookingsList();
+      resetBookingForm();
+    });
+
+    document.getElementById("settingsForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.settings = {
+        resortName: document.getElementById("resortName").value.trim(),
+        phoneNumber: document.getElementById("resortPhone").value.trim(),
+        mapsUrl: document.getElementById("mapsUrl").value.trim(),
+        termsText: document.getElementById("termsText").value.trim(),
+        designCredit: document.getElementById("designCredit").value.trim()
+      };
+      saveSettings();
+      renderHeaderAndSettingsForm();
+      renderInvoiceSelectorAndPreview();
+      showToast("تم حفظ إعدادات الاستراحة");
+    });
+
+    document.getElementById("invoiceBookingSelect").addEventListener("change", (e) => {
+      state.selectedBookingId = e.target.value;
+      localStorage.setItem(STORAGE_KEYS.SELECTED_ID, state.selectedBookingId);
+      renderInvoiceSelectorAndPreview();
+    });
+
+    document.getElementById("btnPrintPdf").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("btnSendWhatsappText").addEventListener("click", () => {
+      if (state.selectedBookingId) openWhatsappWithBooking(state.selectedBookingId);
+    });
+
+    document.getElementById("btnOpenWaChat").addEventListener("click", () => {
+      const booking = state.bookings.find((b) => b.id === state.selectedBookingId);
+      if (!booking) return;
+      const phone = normalizeSaPhone(booking.guestPhone);
+      if (!phone) {
+        showToast("أدخل رقم جوال الزائر أولاً");
+        return;
+      }
+      window.open(`https://wa.me/${phone}`, "_blank", "noopener,noreferrer");
+    });
+
+    document.getElementById("btnCopyMessage").addEventListener("click", async () => {
+      const booking = state.bookings.find((b) => b.id === state.selectedBookingId);
+      if (!booking) return;
+      const msg = buildWhatsappMessage(booking, state.settings);
+      try {
+        await navigator.clipboard.writeText(msg);
+        showToast("تم نسخ نص الرسالة");
+      } catch {
+        showToast("تعذر النسخ تلقائياً");
+      }
+    });
+
+    renderHeaderAndSettingsForm();
+    resetBookingForm();
+    renderBookingsList();
+    renderInvoiceSelectorAndPreview();
+  </script>
+</body>
+</html>
