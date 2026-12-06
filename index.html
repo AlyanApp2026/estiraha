@@ -7,6 +7,18 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="إدارة الاستراحة" />
+  <link
+    id="dynamicFavicon"
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%2314120d'/%3E%3Crect x='4' y='4' width='112' height='112' rx='22' fill='none' stroke='%23c59b38' stroke-width='3'/%3E%3Cg fill='none' stroke='%23f5d076' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 60 L60 28 L98 60'/%3E%3Cpath d='M32 54 L60 32 L88 54 L88 86 L32 86 Z'/%3E%3Cpath d='M51 86 L51 64 Q60 56 69 64 L69 86'/%3E%3Cpath d='M24 93 Q60 88 96 93' stroke='%23c59b38' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E"
+  />
+  <link
+    id="dynamicAppleTouchIcon"
+    rel="apple-touch-icon"
+    sizes="180x180"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%2314120d'/%3E%3Crect x='6' y='6' width='168' height='168' rx='33' fill='none' stroke='%23c59b38' stroke-width='4.5'/%3E%3Cg fill='none' stroke='%23f5d076' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M34 90 L90 42 L146 90'/%3E%3Cpath d='M48 80 L90 47 L132 80 L132 130 L48 130 Z'/%3E%3Cpath d='M76 130 L76 96 Q90 84 104 96 L104 130'/%3E%3Cpath d='M36 140 Q90 132 144 140' stroke='%23c59b38' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E"
+  />
   <title>إدارة الاستراحة</title>
   <style>
     :root {
@@ -63,6 +75,30 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1.5px solid rgba(245, 208, 118, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-logo svg {
+      width: 28px;
+      height: 28px;
     }
 
     .brand h1 {
@@ -180,7 +216,6 @@
       font-weight: 600;
     }
 
-    /* توحيد مقاسات جميع الحقول على آيفون وسفاري */
     input[type="text"],
     input[type="tel"],
     input[type="number"],
@@ -361,6 +396,26 @@
       background: #14120d;
       color: var(--gold-light);
       padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .inv-logo-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: #211d14;
+      border: 1.5px solid rgba(245, 208, 118, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .inv-logo-box svg {
+      width: 28px;
+      height: 28px;
     }
 
     .inv-header h2 {
@@ -509,8 +564,18 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="headerResortName">إدارة الاستراحة</h1>
-        <p>نظام إدارة الحجوزات والفواتير والواتساب</p>
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 120 120" fill="none" stroke="#f5d076" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 60 L60 28 L98 60" />
+            <path d="M32 54 L60 32 L88 54 L88 86 L32 86 Z" />
+            <path d="M51 86 L51 64 Q60 56 69 64 L69 86" />
+            <path d="M24 93 Q60 88 96 93" stroke="#c59b38" stroke-width="3.5" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="headerResortName">إدارة الاستراحة</h1>
+          <p>نظام إدارة الحجوزات والفواتير والواتساب</p>
+        </div>
       </div>
       <div class="tabs">
         <button type="button" class="tab-btn active" data-tab="bookings">الحجوزات</button>
@@ -538,7 +603,7 @@
             </div>
             <div class="field">
               <label for="guestName">اسم الزائر</label>
-              <input type="text" id="guestName" placeholder="مثال: شاهين" required />
+              <input type="text" id="guestName" placeholder="مثال: مقعد" required />
             </div>
             <div class="field">
               <label for="guestPhone">رقم جوال الزائر (سعودي)</label>
@@ -654,7 +719,6 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // حقوق التصميم محمية ومقفلة داخل النظام ولا يمكن تعديلها من الواجهة
     const LOCKED_DESIGN_CREDIT = Object.freeze({
       text: "تصميم ابو فهد 0554727575"
     });
@@ -950,10 +1014,20 @@
       previewEl.innerHTML = `
         <div class="invoice-sheet">
           <div class="inv-header">
-            <h2>${escapeHtml(resortTitle)}</h2>
-            <p>فاتورة حجز رقم: ${escapeHtml(booking.invoiceNumber)} &nbsp;|&nbsp; جوال الاستراحة: ${escapeHtml(
-              s.phoneNumber || "-"
-            )}</p>
+            <div class="inv-logo-box" aria-hidden="true">
+              <svg viewBox="0 0 120 120" fill="none" stroke="#f5d076" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 60 L60 28 L98 60" />
+                <path d="M32 54 L60 32 L88 54 L88 86 L32 86 Z" />
+                <path d="M51 86 L51 64 Q60 56 69 64 L69 86" />
+                <path d="M24 93 Q60 88 96 93" stroke="#c59b38" stroke-width="3.5" />
+              </svg>
+            </div>
+            <div>
+              <h2>${escapeHtml(resortTitle)}</h2>
+              <p>فاتورة حجز رقم: ${escapeHtml(booking.invoiceNumber)} &nbsp;|&nbsp; جوال الاستراحة: ${escapeHtml(
+                s.phoneNumber || "-"
+              )}</p>
+            </div>
           </div>
 
           <div class="inv-body">
