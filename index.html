@@ -576,7 +576,7 @@
             </div>
             <div class="field">
               <label for="guestName">اسم الزائر</label>
-              <input type="text" id="guestName" placeholder="مثال: شاهين" required />
+              <input type="text" id="guestName" placeholder="مثال: مقعد" required />
             </div>
             <div class="field">
               <label for="guestPhone">رقم جوال الزائر (سعودي)</label>
@@ -598,15 +598,15 @@
           <div class="grid-3">
             <div class="field">
               <label for="totalAmount">إجمالي مبلغ الحجز (ريال)</label>
-              <input type="number" step="0.01" min="0" id="totalAmount" value="0" required />
+              <input type="number" step="0.01" min="0" id="totalAmount" placeholder="0" required />
             </div>
             <div class="field">
               <label for="depositAmount">مبلغ العربون المدفوع (ريال)</label>
-              <input type="number" step="0.01" min="0" id="depositAmount" value="0" required />
+              <input type="number" step="0.01" min="0" id="depositAmount" placeholder="0" />
             </div>
             <div class="field">
               <label for="insuranceAmount">مبلغ التأمين المسترد (ريال)</label>
-              <input type="number" step="0.01" min="0" id="insuranceAmount" value="0" required />
+              <input type="number" step="0.01" min="0" id="insuranceAmount" placeholder="0" />
             </div>
           </div>
 
@@ -813,7 +813,9 @@
     }
 
     function todayISO() {
-      return new Date().toISOString().slice(0, 10);
+      const now = new Date();
+      const offsetMs = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10);
     }
 
     function formatMoney(amount) {
@@ -889,7 +891,6 @@
       window.open(url, "_blank", "noopener,noreferrer");
     }
 
-    /* توليد ملف PDF حقيقي متوافق مع العربية والآيفون عبر Canvas -> PDF A4 */
     function renderInvoiceToPngDataUrl(booking, settings) {
       const scale = 2;
       const w = 794;
@@ -900,7 +901,6 @@
       const ctx = canvas.getContext("2d");
       ctx.scale(scale, scale);
 
-      // خلفية الفاتورة الورقية وإطار ذهبي
       ctx.fillStyle = "#faf7f0";
       ctx.fillRect(0, 0, w, h);
 
@@ -908,7 +908,6 @@
       ctx.lineWidth = 6;
       ctx.strokeRect(20, 20, w - 40, h - 40);
 
-      // ترويسة داكنة
       ctx.fillStyle = "#14120d";
       ctx.fillRect(23, 23, w - 46, 125);
 
@@ -923,6 +922,8 @@
       ctx.fillText(`فاتورة حجز رقم: ${booking.invoiceNumber}${phonePart}`, w - 50, 112);
 
       let y = 185;
+      const tableX = 50;
+      const tableW = w - 100;
 
       function drawSectionTitle(title) {
         ctx.fillStyle = "#8a6414";
@@ -936,6 +937,31 @@
         ctx.lineTo(w - 50, y + 10);
         ctx.stroke();
         y += 38;
+      }
+
+      function drawWrappedText(text, maxWidth, lineHeight, color, font) {
+        ctx.fillStyle = color;
+        ctx.font = font;
+        ctx.textAlign = "right";
+        const paragraphs = String(text).split("\n");
+        paragraphs.forEach((para) => {
+          const words = para.split(" ");
+          let currentLine = "";
+          for (let i = 0; i < words.length; i++) {
+            const testLine = currentLine ? `${currentLine} ${words[i]}` : words[i];
+            if (ctx.measureText(testLine).width > maxWidth) {
+              ctx.fillText(currentLine, w - 50, y);
+              y += lineHeight;
+              currentLine = words[i];
+            } else {
+              currentLine = testLine;
+            }
+          }
+          if (currentLine) {
+            ctx.fillText(currentLine, w - 50, y);
+            y += lineHeight;
+          }
+        });
       }
 
       drawSectionTitle("بيانات الزائر والحجز");
@@ -963,8 +989,6 @@
         ["مبلغ التأمين المسترد", `${formatMoney(booking.insuranceAmount)} ريال`]
       ];
 
-      const tableX = 50;
-      const tableW = w - 100;
       const rowH = 46;
 
       moneyRows.forEach(([label, val], idx) => {
@@ -988,17 +1012,15 @@
 
       y += 28;
       drawSectionTitle("موقع الاستراحة على الخرائط (اللوكيشن)");
-      ctx.fillStyle = settings.mapsUrl ? "#0b57d0" : "#5c5342";
-      ctx.font = "16px Tahoma, Arial, sans-serif";
-      ctx.textAlign = "right";
-      ctx.fillText(
-        settings.mapsUrl && settings.mapsUrl.trim()
-          ? settings.mapsUrl.trim()
-          : "لم يتم تحديد رابط الموقع في الإعدادات",
-        w - 50,
-        y
+      const hasMaps = settings.mapsUrl && settings.mapsUrl.trim();
+      drawWrappedText(
+        hasMaps ? settings.mapsUrl.trim() : "لم يتم تحديد رابط الموقع في الإعدادات",
+        tableW - 10,
+        26,
+        hasMaps ? "#0b57d0" : "#5c5342",
+        "16px Tahoma, Arial, sans-serif"
       );
-      y += 42;
+      y += 14;
 
       const notesCombined = [
         booking.notes?.trim() ? `ملاحظات إضافية: ${booking.notes.trim()}` : "",
@@ -1009,32 +1031,9 @@
 
       if (notesCombined) {
         drawSectionTitle("ملاحظات وشروط الحجز");
-        ctx.fillStyle = "#1b1915";
-        ctx.font = "16.5px Tahoma, Arial, sans-serif";
-        ctx.textAlign = "right";
-
-        const paragraphs = notesCombined.split("\n");
-        paragraphs.forEach((para) => {
-          const words = para.split(" ");
-          let currentLine = "";
-          for (let i = 0; i < words.length; i++) {
-            const testLine = currentLine ? `${currentLine} ${words[i]}` : words[i];
-            if (ctx.measureText(testLine).width > tableW - 10) {
-              ctx.fillText(currentLine, w - 50, y);
-              y += 28;
-              currentLine = words[i];
-            } else {
-              currentLine = testLine;
-            }
-          }
-          if (currentLine) {
-            ctx.fillText(currentLine, w - 50, y);
-            y += 30;
-          }
-        });
+        drawWrappedText(notesCombined, tableW - 10, 29, "#1b1915", "16.5px Tahoma, Arial, sans-serif");
       }
 
-      // تذييل الفاتورة وحقوق التصميم المقفلة
       ctx.fillStyle = "#f7f2e6";
       ctx.fillRect(23, h - 98, w - 46, 75);
       ctx.strokeStyle = "#e6dbc2";
@@ -1064,7 +1063,6 @@
         jpgBytes[i] = binaryStr.charCodeAt(i);
       }
 
-      // أبعاد صفحة A4 بالنقاط (595.28 x 841.89)
       const pageW = 595.28;
       const pageH = 841.89;
       const encoder = new TextEncoder();
@@ -1122,7 +1120,7 @@
       startObj(5);
       pushStr(`<< /Length ${contentBytes.length} >>\nstream\n`);
       pushBytes(contentBytes);
-      pushStr(`endstream\n`);
+      pushStr(`\nendstream\n`);
       endObj();
 
       const xrefOffset = totalLen;
@@ -1161,7 +1159,6 @@
           return;
         }
 
-        // بديل في حال عدم دعم المشاركة المباشرة للملفات في المتصفح
         const url = URL.createObjectURL(pdfBlob);
         const a = document.createElement("a");
         a.href = url;
@@ -1207,9 +1204,9 @@
       document.getElementById("guestPhone").value = "";
       document.getElementById("checkInDate").value = todayISO();
       document.getElementById("checkOutDate").value = todayISO();
-      document.getElementById("totalAmount").value = "0";
-      document.getElementById("depositAmount").value = "0";
-      document.getElementById("insuranceAmount").value = "0";
+      document.getElementById("totalAmount").value = "";
+      document.getElementById("depositAmount").value = "";
+      document.getElementById("insuranceAmount").value = "";
       document.getElementById("bookingNotes").value = "";
       computeRemaining();
     }
@@ -1228,9 +1225,9 @@
       document.getElementById("guestPhone").value = booking.guestPhone;
       document.getElementById("checkInDate").value = booking.checkInDate;
       document.getElementById("checkOutDate").value = booking.checkOutDate;
-      document.getElementById("totalAmount").value = booking.totalAmount;
-      document.getElementById("depositAmount").value = booking.depositAmount;
-      document.getElementById("insuranceAmount").value = booking.insuranceAmount;
+      document.getElementById("totalAmount").value = booking.totalAmount || "";
+      document.getElementById("depositAmount").value = booking.depositAmount || "";
+      document.getElementById("insuranceAmount").value = booking.insuranceAmount || "";
       document.getElementById("bookingNotes").value = booking.notes || "";
       computeRemaining();
       switchTab("bookings");
@@ -1430,6 +1427,13 @@
 
     document.getElementById("bookingForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      const checkInDate = document.getElementById("checkInDate").value;
+      const checkOutDate = document.getElementById("checkOutDate").value;
+      if (checkInDate && checkOutDate && checkOutDate < checkInDate) {
+        showToast("تاريخ الخروج أقدم من تاريخ الدخول، راجع التاريخ");
+        return;
+      }
+
       const editingId = document.getElementById("editingId").value;
       const totalAmount = parseFloat(document.getElementById("totalAmount").value) || 0;
       const depositAmount = parseFloat(document.getElementById("depositAmount").value) || 0;
@@ -1441,8 +1445,8 @@
         invoiceNumber: document.getElementById("invoiceNumber").value.trim() || generateInvoiceNumber(),
         guestName: document.getElementById("guestName").value.trim(),
         guestPhone: document.getElementById("guestPhone").value.trim(),
-        checkInDate: document.getElementById("checkInDate").value,
-        checkOutDate: document.getElementById("checkOutDate").value,
+        checkInDate,
+        checkOutDate,
         totalAmount,
         depositAmount,
         remainingAmount,
