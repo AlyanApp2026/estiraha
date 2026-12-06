@@ -386,7 +386,7 @@
       margin: 10px 0 0;
       font-size: 12.5px;
       color: var(--muted);
-      line-height: 1.6;
+      line-height: 1.65;
     }
 
     .invoice-sheet {
@@ -396,6 +396,7 @@
       border-radius: 8px;
       overflow: hidden;
       max-width: 720px;
+      width: 100%;
       margin: 0 auto;
     }
 
@@ -438,6 +439,7 @@
 
     .inv-body {
       padding: 18px 20px;
+      min-width: 0;
     }
 
     .inv-sec-title {
@@ -457,6 +459,7 @@
       font-size: 14px;
       margin: 6px 0;
       color: #22201c;
+      overflow-wrap: anywhere;
     }
 
     .money-table {
@@ -485,17 +488,30 @@
       direction: ltr;
     }
 
+    .inv-location-box {
+      background: #f5efe0;
+      border: 1px solid #d5b974;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 6px;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
     .inv-link {
       color: #0b57d0;
       text-decoration: underline;
+      overflow-wrap: anywhere;
       word-break: break-all;
-      font-size: 13.5px;
-      display: block;
-      margin-top: 4px;
+      font-size: 13px;
+      line-height: 1.5;
+      display: inline-block;
+      max-width: 100%;
     }
 
     .inv-notes {
       white-space: pre-line;
+      overflow-wrap: anywhere;
       font-size: 13.5px;
       line-height: 1.65;
       color: #22201c;
@@ -536,7 +552,8 @@
       z-index: 50;
       display: none;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-      white-space: nowrap;
+      max-width: calc(100vw - 24px);
+      text-align: center;
     }
   </style>
 </head>
@@ -782,7 +799,7 @@
       clearTimeout(showToast._timer);
       showToast._timer = setTimeout(() => {
         el.style.display = "none";
-      }, 3000);
+      }, 3200);
     }
 
     function loadBookings() {
@@ -901,6 +918,31 @@
       window.open(url, "_blank", "noopener,noreferrer");
     }
 
+    async function copyTextQuietly(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch {
+        // fallback below
+      }
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        ta.remove();
+        return ok;
+      } catch {
+        return false;
+      }
+    }
+
     function renderInvoiceToPngDataUrl(booking, settings) {
       const scale = 2;
       const w = 794;
@@ -934,6 +976,7 @@
       let y = 185;
       const tableX = 50;
       const tableW = w - 100;
+      const maxTextW = tableW - 24;
 
       function drawSectionTitle(title) {
         ctx.fillStyle = "#8a6414";
@@ -949,26 +992,50 @@
         y += 38;
       }
 
-      function drawWrappedText(text, maxWidth, lineHeight, color, font) {
+      function splitLongToken(token, maxWidth) {
+        if (ctx.measureText(token).width <= maxWidth) return [token];
+        const parts = [];
+        let buf = "";
+        for (const ch of token) {
+          const next = buf + ch;
+          if (ctx.measureText(next).width > maxWidth && buf) {
+            parts.push(buf);
+            buf = ch;
+          } else {
+            buf = next;
+          }
+        }
+        if (buf) parts.push(buf);
+        return parts;
+      }
+
+      function drawWrappedText(text, maxWidth, lineHeight, color, font, align = "right") {
         ctx.fillStyle = color;
         ctx.font = font;
-        ctx.textAlign = "right";
+        ctx.textAlign = align;
+        const drawX = align === "left" ? tableX + 12 : w - 50;
         const paragraphs = String(text).split("\n");
+
         paragraphs.forEach((para) => {
-          const words = para.split(" ");
+          const rawTokens = para.split(" ");
+          const tokens = [];
+          rawTokens.forEach((tok) => {
+            splitLongToken(tok, maxWidth).forEach((p) => tokens.push(p));
+          });
+
           let currentLine = "";
-          for (let i = 0; i < words.length; i++) {
-            const testLine = currentLine ? `${currentLine} ${words[i]}` : words[i];
-            if (ctx.measureText(testLine).width > maxWidth) {
-              ctx.fillText(currentLine, w - 50, y);
+          for (let i = 0; i < tokens.length; i++) {
+            const testLine = currentLine ? `${currentLine} ${tokens[i]}` : tokens[i];
+            if (ctx.measureText(testLine).width > maxWidth && currentLine) {
+              ctx.fillText(currentLine, drawX, y);
               y += lineHeight;
-              currentLine = words[i];
+              currentLine = tokens[i];
             } else {
               currentLine = testLine;
             }
           }
           if (currentLine) {
-            ctx.fillText(currentLine, w - 50, y);
+            ctx.fillText(currentLine, drawX, y);
             y += lineHeight;
           }
         });
@@ -985,8 +1052,7 @@
       ctx.fillStyle = "#1b1915";
       ctx.font = "18px Tahoma, Arial, sans-serif";
       infoRows.forEach((line) => {
-        ctx.fillText(line, w - 50, y);
-        y += 32;
+        drawWrappedText(line, maxTextW, 32, "#1b1915", "18px Tahoma, Arial, sans-serif");
       });
 
       y += 14;
@@ -1020,17 +1086,46 @@
         y += rowH;
       });
 
-      y += 28;
+      y += 26;
       drawSectionTitle("موقع الاستراحة على الخرائط (اللوكيشن)");
-      const hasMaps = settings.mapsUrl && settings.mapsUrl.trim();
+      const hasMaps = Boolean(settings.mapsUrl && settings.mapsUrl.trim());
+      const locBoxStartY = y - 6;
+      const locText = hasMaps ? settings.mapsUrl.trim() : "لم يتم تحديد رابط الموقع في الإعدادات";
+
+      // احتساب ارتفاع صندوق اللوكيشن بدقة قبل رسمه
+      const tempLines = [];
+      splitLongToken(locText, maxTextW - 12).forEach((tok) => {
+        const words = tok.split(" ");
+        let line = "";
+        for (const wd of words) {
+          const test = line ? `${line} ${wd}` : wd;
+          if (ctx.measureText(test).width > maxTextW - 12 && line) {
+            tempLines.push(line);
+            line = wd;
+          } else {
+            line = test;
+          }
+        }
+        if (line) tempLines.push(line);
+      });
+
+      const locBoxH = Math.max(44, tempLines.length * 25 + 16);
+      ctx.fillStyle = "#f5efe0";
+      ctx.fillRect(tableX, locBoxStartY, tableW, locBoxH);
+      ctx.strokeStyle = "#d5b974";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(tableX, locBoxStartY, tableW, locBoxH);
+
+      y = locBoxStartY + 25;
       drawWrappedText(
-        hasMaps ? settings.mapsUrl.trim() : "لم يتم تحديد رابط الموقع في الإعدادات",
-        tableW - 10,
-        26,
+        locText,
+        maxTextW - 12,
+        25,
         hasMaps ? "#0b57d0" : "#5c5342",
-        "16px Tahoma, Arial, sans-serif"
+        "15px Tahoma, Arial, sans-serif",
+        "left"
       );
-      y += 14;
+      y = locBoxStartY + locBoxH + 18;
 
       const notesCombined = [
         booking.notes?.trim() ? `ملاحظات إضافية: ${booking.notes.trim()}` : "",
@@ -1041,7 +1136,7 @@
 
       if (notesCombined) {
         drawSectionTitle("ملاحظات وشروط الحجز");
-        drawWrappedText(notesCombined, tableW - 10, 29, "#1b1915", "16.5px Tahoma, Arial, sans-serif");
+        drawWrappedText(notesCombined, maxTextW, 28, "#1b1915", "16px Tahoma, Arial, sans-serif");
       }
 
       ctx.fillStyle = "#f7f2e6";
@@ -1165,13 +1260,15 @@
         const pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
         const summaryText = buildWhatsappMessage(booking, state.settings);
 
+        await copyTextQuietly(summaryText);
+
         if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
           await navigator.share({
             title: `فاتورة ${booking.invoiceNumber} - ${booking.guestName}`,
             text: summaryText,
             files: [pdfFile]
           });
-          showToast(`تم فتح المشاركة لإرسال PDF إلى ${booking.guestPhone}`);
+          showToast(`تم فتح المشاركة لإرسال PDF (والرسالة منسوخة للزائر ${booking.guestPhone})`);
           return;
         }
 
@@ -1184,7 +1281,7 @@
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
 
-        showToast(`تم تحميل PDF، جاري فتح واتساب على ${booking.guestPhone}`);
+        showToast(`تم تنزيل PDF ونسخ الرسالة، جاري فتح واتساب على ${booking.guestPhone}`);
         setTimeout(() => {
           window.open(
             `https://wa.me/${normalizedPhone}?text=${encodeURIComponent(summaryText)}`,
@@ -1339,7 +1436,8 @@
         .join("");
 
       const booking = state.bookings.find((b) => b.id === state.selectedBookingId);
-      targetNoteEl.textContent = `جوال الزائر المحدد: ${booking.guestPhone || "غير مسجل"} — عند الضغط على إرسال PDF يُجهّز ملف الفاتورة وبإمكانك اختيار واتساب لمراسلة الزائر مباشرة.`;
+      targetNoteEl.textContent =
+        `جوال الزائر: ${booking.guestPhone || "غير مسجل"} — ملاحظة: متصفح الويب لا يفتح محادثة رقم محدد مع إرفاق ملف PDF تلقائياً دفعة واحدة؛ عند الضغط على (إرسال PDF لجوال الزائر) يُنسخ نص الرسالة ويُجهّز ملف PDF لتختار واتساب وتُرسله للزائر.`;
 
       const s = state.settings;
       const resortTitle = (s.resortName || "استراحة").trim();
@@ -1349,6 +1447,8 @@
       ]
         .filter(Boolean)
         .join("\n");
+
+      const cleanMapsUrl = s.mapsUrl && s.mapsUrl.trim() ? s.mapsUrl.trim() : "";
 
       previewEl.innerHTML = `
         <div class="invoice-sheet">
@@ -1398,13 +1498,15 @@
             </table>
 
             <div class="inv-sec-title">موقع الاستراحة على الخرائط (اللوكيشن)</div>
-            ${
-              s.mapsUrl && s.mapsUrl.trim()
-                ? `<a class="inv-link" href="${escapeAttr(s.mapsUrl.trim())}" target="_blank" rel="noopener noreferrer">${escapeHtml(
-                    s.mapsUrl.trim()
-                  )}</a>`
-                : `<div class="inv-row-line">لم يتم تحديد رابط الموقع في الإعدادات</div>`
-            }
+            <div class="inv-location-box">
+              ${
+                cleanMapsUrl
+                  ? `<a class="inv-link" href="${escapeAttr(cleanMapsUrl)}" target="_blank" rel="noopener noreferrer">فتح الموقع على الخرائط ↗<br>${escapeHtml(
+                      cleanMapsUrl
+                    )}</a>`
+                  : `<div class="inv-row-line" style="margin:0;">لم يتم تحديد رابط الموقع في الإعدادات</div>`
+              }
+            </div>
 
             ${
               notesCombined
@@ -1520,12 +1622,8 @@
       const booking = state.bookings.find((b) => b.id === state.selectedBookingId);
       if (!booking) return;
       const msg = buildWhatsappMessage(booking, state.settings);
-      try {
-        await navigator.clipboard.writeText(msg);
-        showToast("تم نسخ نص الرسالة");
-      } catch {
-        showToast("تعذر النسخ تلقائياً");
-      }
+      const ok = await copyTextQuietly(msg);
+      showToast(ok ? "تم نسخ نص الرسالة" : "تعذر النسخ تلقائياً");
     });
 
     renderHeaderAndSettingsForm();
