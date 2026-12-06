@@ -382,6 +382,13 @@
       color: var(--text);
     }
 
+    .helper-note {
+      margin: 10px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
     .invoice-sheet {
       background: var(--paper);
       color: var(--ink);
@@ -644,10 +651,13 @@
           <select id="invoiceBookingSelect"></select>
         </div>
         <div class="btn-row">
-          <button type="button" class="btn btn-whatsapp" id="btnSendPdfWhatsapp">إرسال فاتورة PDF بالواتساب</button>
+          <button type="button" class="btn btn-whatsapp" id="btnSendPdfWhatsapp">إرسال PDF لجوال الزائر</button>
           <button type="button" class="btn btn-gold" id="btnSendWhatsappText">إرسال التفاصيل نصياً</button>
           <button type="button" class="btn btn-outline" id="btnCopyMessage">نسخ نص الرسالة</button>
         </div>
+        <p class="helper-note" id="whatsappGuestTargetNote">
+          سيتم توجيه الإرسال إلى جوال الزائر المحدد في الحجز. في الآيفون/الجوال اختر (واتساب) من قائمة المشاركة لإرسال ملف PDF مباشرة.
+        </p>
       </div>
 
       <div id="invoicePreviewContainer"></div>
@@ -772,7 +782,7 @@
       clearTimeout(showToast._timer);
       showToast._timer = setTimeout(() => {
         el.style.display = "none";
-      }, 2800);
+      }, 3000);
     }
 
     function loadBookings() {
@@ -1141,8 +1151,14 @@
         return;
       }
 
+      const normalizedPhone = normalizeSaPhone(booking.guestPhone);
+      if (!normalizedPhone) {
+        showToast("أدخل رقم جوال الزائر أولاً");
+        return;
+      }
+
       try {
-        showToast("جاري تجهيز ملف PDF...");
+        showToast(`جاري تجهيز PDF للزائر (${booking.guestPhone})...`);
         const jpegUrl = renderInvoiceToPngDataUrl(booking, state.settings);
         const pdfBlob = createPdfBlobFromJpegDataUrl(jpegUrl);
         const fileName = `فاتورة-${booking.invoiceNumber}.pdf`;
@@ -1151,11 +1167,11 @@
 
         if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
           await navigator.share({
-            title: `فاتورة ${booking.invoiceNumber}`,
+            title: `فاتورة ${booking.invoiceNumber} - ${booking.guestName}`,
             text: summaryText,
             files: [pdfFile]
           });
-          showToast("تم فتح نافذة المشاركة لإرسال PDF عبر واتساب");
+          showToast(`تم فتح المشاركة لإرسال PDF إلى ${booking.guestPhone}`);
           return;
         }
 
@@ -1168,13 +1184,14 @@
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
 
-        showToast("تم تحميل ملف PDF، افتح واتساب وأرفقه للزائر");
-        const phone = normalizeSaPhone(booking.guestPhone);
-        if (phone) {
-          setTimeout(() => {
-            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(summaryText)}`, "_blank", "noopener,noreferrer");
-          }, 600);
-        }
+        showToast(`تم تحميل PDF، جاري فتح واتساب على ${booking.guestPhone}`);
+        setTimeout(() => {
+          window.open(
+            `https://wa.me/${normalizedPhone}?text=${encodeURIComponent(summaryText)}`,
+            "_blank",
+            "noopener,noreferrer"
+          );
+        }, 650);
       } catch (err) {
         if (err && err.name === "AbortError") {
           showToast("تم إلغاء الإرسال");
@@ -1299,10 +1316,12 @@
     function renderInvoiceSelectorAndPreview() {
       const selectEl = document.getElementById("invoiceBookingSelect");
       const previewEl = document.getElementById("invoicePreviewContainer");
+      const targetNoteEl = document.getElementById("whatsappGuestTargetNote");
 
       if (!state.bookings.length) {
         selectEl.innerHTML = `<option value="">لا توجد حجوزات</option>`;
         previewEl.innerHTML = `<div class="card"><p style="color:var(--muted); margin:0;">أضف حجزاً أولاً لتوليد وعرض الفاتورة.</p></div>`;
+        targetNoteEl.textContent = "أضف حجزاً أولاً لتحديد جوال الزائر وإرسال الفاتورة.";
         return;
       }
 
@@ -1320,6 +1339,8 @@
         .join("");
 
       const booking = state.bookings.find((b) => b.id === state.selectedBookingId);
+      targetNoteEl.textContent = `جوال الزائر المحدد: ${booking.guestPhone || "غير مسجل"} — عند الضغط على إرسال PDF يُجهّز ملف الفاتورة وبإمكانك اختيار واتساب لمراسلة الزائر مباشرة.`;
+
       const s = state.settings;
       const resortTitle = (s.resortName || "استراحة").trim();
       const notesCombined = [
