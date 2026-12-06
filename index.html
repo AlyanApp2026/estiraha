@@ -61,7 +61,7 @@
     .topbar {
       background: #14120d;
       border-bottom: 1px solid rgba(197, 155, 56, 0.35);
-      padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+      padding: calc(14px + env(safe-area-inset-top)) 12px 14px;
       position: sticky;
       top: 0;
       z-index: 20;
@@ -116,18 +116,19 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
       background: var(--surface);
       padding: 5px;
       border-radius: 12px;
       border: 1px solid rgba(197, 155, 56, 0.25);
-      min-width: 270px;
+      min-width: 340px;
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 680px) {
       .tabs {
         width: 100%;
+        min-width: 0;
       }
     }
 
@@ -135,16 +136,18 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      height: 38px;
-      padding: 0 12px;
+      height: 40px;
+      padding: 0 6px;
       border-radius: 9px;
-      font-size: 14px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       transition: 0.2s;
       display: flex;
       align-items: center;
       justify-content: center;
+      text-align: center;
+      line-height: 1.25;
     }
 
     .tab-btn.active {
@@ -237,7 +240,7 @@
 
     .filter-bar {
       display: grid;
-      grid-template-columns: 1fr 190px;
+      grid-template-columns: 1fr 180px;
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -394,21 +397,39 @@
       border: 1px solid rgba(217, 83, 79, 0.35);
     }
 
-    .booking-item {
+    .guest-row-card {
       background: var(--surface-2);
-      border: 1px solid rgba(197, 155, 56, 0.22);
+      border: 1px solid rgba(197, 155, 56, 0.24);
       border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
     }
 
-    .booking-head {
+    .guest-row-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 13px 14px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
+      cursor: pointer;
+      text-align: right;
+      font-family: inherit;
+    }
+
+    .guest-name-main {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .guest-sub-line {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
     }
 
     .head-badges {
@@ -416,6 +437,13 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .guest-details-body {
+      padding: 12px 14px 14px;
+      border-top: 1px solid rgba(197, 155, 56, 0.18);
+      background: rgba(15, 13, 9, 0.35);
     }
 
     .badge {
@@ -644,12 +672,17 @@
     }
 
     @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       body {
         background: #ffffff !important;
         padding: 0 !important;
       }
       .topbar,
-      #panel-bookings,
+      #panel-new-booking,
+      #panel-bookings-list,
       #panel-settings,
       #panel-invoice .card,
       .app-footer,
@@ -689,7 +722,8 @@
         </div>
       </div>
       <div class="tabs">
-        <button type="button" class="tab-btn active" data-tab="bookings">الحجوزات</button>
+        <button type="button" class="tab-btn active" data-tab="new-booking">تسجيل حجز</button>
+        <button type="button" class="tab-btn" data-tab="bookings-list">قائمة الحجوزات</button>
         <button type="button" class="tab-btn" data-tab="invoice">الفاتورة</button>
         <button type="button" class="tab-btn" data-tab="settings">الإعدادات</button>
       </div>
@@ -697,7 +731,7 @@
   </header>
 
   <main class="container">
-    <section id="panel-bookings" class="panel active">
+    <section id="panel-new-booking" class="panel active">
       <div class="card">
         <h2 class="card-title">
           <span id="formTitle">تسجيل حجز جديد</span>
@@ -714,7 +748,7 @@
             </div>
             <div class="field">
               <label for="guestName">اسم الزائر</label>
-              <input type="text" id="guestName" placeholder="مثال: شاهسن" required />
+              <input type="text" id="guestName" placeholder="مثال: شاهين" required />
             </div>
             <div class="field">
               <label for="guestPhone">رقم جوال الزائر (سعودي)</label>
@@ -782,10 +816,12 @@
           </div>
         </form>
       </div>
+    </section>
 
+    <section id="panel-bookings-list" class="panel">
       <div class="card">
         <h2 class="card-title">
-          <span>قائمة الحجوزات المسجلة</span>
+          <span>قائمة الحجوزات بالاسم</span>
           <span class="badge" id="bookingsCountBadge">0 حجز</span>
         </h2>
 
@@ -805,7 +841,7 @@
         </div>
 
         <div class="filter-bar">
-          <input type="search" id="searchBookingsInput" placeholder="ابحث باسم الزائر، الجوال، أو رقم الفاتورة..." />
+          <input type="search" id="searchBookingsInput" placeholder="ابحث باسم الزائر لعرض بيانات الحجز كاملة..." />
           <select id="filterStatusSelect">
             <option value="all">جميع الحالات</option>
             <option value="confirmed">مؤكد</option>
@@ -813,6 +849,10 @@
             <option value="cancelled">ملغي</option>
           </select>
         </div>
+
+        <p class="helper-note" style="margin-top:0; margin-bottom:12px;">
+          اضغط على اسم الزائر لعرض بيانات الحجز كاملة، أو اكتب الاسم في خانة البحث بالأعلى.
+        </p>
 
         <div id="bookingsList"></div>
       </div>
@@ -917,7 +957,8 @@
     let state = {
       bookings: loadBookings(),
       settings: loadSettings(),
-      selectedBookingId: localStorage.getItem(STORAGE_KEYS.SELECTED_ID) || null
+      selectedBookingId: localStorage.getItem(STORAGE_KEYS.SELECTED_ID) || null,
+      expandedBookingId: null
     };
 
     (function applyPngIcons() {
@@ -1090,6 +1131,8 @@
       });
       if (tabName === "invoice") {
         renderInvoiceSelectorAndPreview();
+      } else if (tabName === "bookings-list") {
+        renderBookingsList();
       }
     }
 
@@ -1163,161 +1206,6 @@
         showToast("اختر حجزاً لعرض الفاتورة أولاً");
         return;
       }
-
-      const printWindow = window.open("", "_blank", "width=820,height=1050");
-      if (printWindow && printWindow.document) {
-        printWindow.document.open();
-        printWindow.document.write(`
-          <!DOCTYPE html>
-          <html lang="ar" dir="rtl">
-          <head>
-            <meta charset="UTF-8" />
-            <title>طباعة الفاتورة</title>
-            <style>
-              body {
-                margin: 0;
-                padding: 16px;
-                background: #ffffff;
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
-                color: #1b1915;
-              }
-              .invoice-sheet {
-                background: #faf7f0;
-                color: #1b1915;
-                border: 3px solid #c59b38;
-                border-radius: 8px;
-                overflow: hidden;
-                max-width: 720px;
-                margin: 0 auto;
-              }
-              .inv-header {
-                background: #14120d;
-                color: #f5d076;
-                padding: 18px 20px;
-                display: flex;
-                align-items: center;
-                gap: 14px;
-              }
-              .inv-logo-box {
-                width: 48px;
-                height: 48px;
-                border-radius: 12px;
-                background: #211d14;
-                border: 1.5px solid rgba(245, 208, 118, 0.5);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                flex-shrink: 0;
-              }
-              .inv-logo-box svg {
-                width: 28px;
-                height: 28px;
-              }
-              .inv-header h2 {
-                margin: 0 0 6px;
-                font-size: 21px;
-              }
-              .inv-header p {
-                margin: 0;
-                font-size: 13px;
-                color: #f6efe0;
-              }
-              .inv-body {
-                padding: 18px 20px;
-              }
-              .inv-sec-title {
-                color: #8a6414;
-                font-size: 15px;
-                font-weight: 700;
-                margin: 16px 0 8px;
-                border-bottom: 1px solid #e2d3b0;
-                padding-bottom: 4px;
-              }
-              .inv-sec-title:first-child {
-                margin-top: 0;
-              }
-              .inv-row-line {
-                font-size: 14px;
-                margin: 6px 0;
-                color: #22201c;
-                overflow-wrap: anywhere;
-              }
-              .money-table {
-                width: 100%;
-                border-collapse: collapse;
-                margin-top: 8px;
-                font-size: 14px;
-              }
-              .money-table td {
-                border: 1px solid #d5b974;
-                padding: 10px 12px;
-              }
-              .money-table tr:nth-child(even) {
-                background: #f1e8d2;
-              }
-              .money-table tr:nth-child(odd) {
-                background: #fffdf9;
-              }
-              .money-table td:last-child {
-                text-align: left;
-                font-weight: 700;
-                direction: ltr;
-              }
-              .inv-location-box {
-                background: #f5efe0;
-                border: 1px solid #d5b974;
-                border-radius: 8px;
-                padding: 10px 12px;
-                margin-top: 6px;
-              }
-              .inv-link {
-                color: #0b57d0;
-                text-decoration: underline;
-                overflow-wrap: anywhere;
-                word-break: break-all;
-                font-size: 13px;
-                line-height: 1.5;
-                display: inline-block;
-              }
-              .inv-notes {
-                white-space: pre-line;
-                overflow-wrap: anywhere;
-                font-size: 13.5px;
-                line-height: 1.65;
-                color: #22201c;
-              }
-              .inv-footer {
-                text-align: center;
-                font-size: 12px;
-                color: #5c5342;
-                padding: 12px;
-                border-top: 1px solid #e6dbc2;
-                background: #f7f2e6;
-                line-height: 1.7;
-                font-weight: 600;
-              }
-              @media print {
-                body { padding: 0; }
-              }
-            </style>
-          </head>
-          <body>
-            ${sheetEl.outerHTML}
-            <script>
-              window.addEventListener("load", function () {
-                setTimeout(function () {
-                  window.print();
-                }, 200);
-              });
-            <\/script>
-          </body>
-          </html>
-        `);
-        printWindow.document.close();
-        printWindow.focus();
-        return;
-      }
-
       window.print();
     }
 
@@ -1723,11 +1611,17 @@
       document.getElementById("insuranceAmount").value = booking.insuranceAmount || "";
       document.getElementById("bookingNotes").value = booking.notes || "";
       computeCalculations();
-      switchTab("bookings");
+      switchTab("new-booking");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function cycleBookingStatus(id) {
+    function toggleExpandBooking(id) {
+      state.expandedBookingId = state.expandedBookingId === id ? null : id;
+      renderBookingsList();
+    }
+
+    function cycleBookingStatus(id, event) {
+      if (event) event.stopPropagation();
       const booking = state.bookings.find((b) => b.id === id);
       if (!booking) return;
       const currentIdx = STATUS_ORDER.indexOf(booking.status || "confirmed");
@@ -1747,6 +1641,9 @@
       if (state.selectedBookingId === id) {
         state.selectedBookingId = state.bookings[0]?.id || null;
         localStorage.setItem(STORAGE_KEYS.SELECTED_ID, state.selectedBookingId || "");
+      }
+      if (state.expandedBookingId === id) {
+        state.expandedBookingId = null;
       }
       renderBookingsList();
       showToast("تم حذف الحجز");
@@ -1778,7 +1675,7 @@
           : key === "cancelled"
           ? "status-btn status-cancelled"
           : "status-btn status-confirmed";
-      return `<button type="button" class="${cls}" title="اضغط لتغيير الحالة" onclick="cycleBookingStatus('${id}')">${escapeHtml(label)}</button>`;
+      return `<button type="button" class="${cls}" title="اضغط لتغيير الحالة" onclick="cycleBookingStatus('${id}', event)">${escapeHtml(label)}</button>`;
     }
 
     function renderBookingsList() {
@@ -1805,7 +1702,7 @@
         listEl.innerHTML = `<p style="color:var(--muted); margin:0;">${
           state.bookings.length
             ? "لا توجد حجوزات مطابقة للبحث أو الفلتر الحالي."
-            : "لا توجد حجوزات مسجلة حتى الآن. أضف أول حجز من النموذج بالأعلى."
+            : "لا توجد حجوزات مسجلة حتى الآن. أضف أول حجز من تبويب تسجيل حجز."
         }</p>`;
         return;
       }
@@ -1813,36 +1710,47 @@
       listEl.innerHTML = filtered
         .map((b) => {
           const nights = b.nights || calculateNights(b.checkInDate, b.checkOutDate);
+          const isExpanded = Boolean(query) || state.expandedBookingId === b.id;
           return `
-          <div class="booking-item">
-            <div class="booking-head">
+          <div class="guest-row-card">
+            <div class="guest-row-header" onclick="toggleExpandBooking('${b.id}')" role="button" tabindex="0">
               <div>
-                <strong style="font-size:15.5px; color:var(--gold-light);">${escapeHtml(b.guestName)}</strong>
-                <span style="color:var(--muted); font-size:13px; margin-right:8px;">(${escapeHtml(b.guestPhone)})</span>
+                <div class="guest-name-main">${escapeHtml(b.guestName)}</div>
+                <div class="guest-sub-line">${escapeHtml(b.guestPhone)} • الدخول: ${escapeHtml(b.checkInDate)}</div>
               </div>
               <div class="head-badges">
                 ${getStatusButtonHtml(b.id, b.status)}
-                <span class="badge">${escapeHtml(b.invoiceNumber)}</span>
+                <span class="badge">${isExpanded ? "▲" : "▼"}</span>
               </div>
             </div>
 
-            <div class="meta-grid">
-              <span>الدخول: <strong>${escapeHtml(b.checkInDate)}</strong></span>
-              <span>الخروج: <strong>${escapeHtml(b.checkOutDate)} (${escapeHtml(formatNightsLabel(nights))})</strong></span>
-              <span>الإجمالي: <strong>${formatMoney(b.totalAmount)} ريال</strong></span>
-              <span>العربون: <strong>${formatMoney(b.depositAmount)} ريال</strong></span>
-              <span>المتبقي: <strong>${formatMoney(b.remainingAmount)} ريال</strong></span>
-              <span>التأمين: <strong>${formatMoney(b.insuranceAmount)} ريال</strong></span>
-            </div>
+            ${
+              isExpanded
+                ? `
+              <div class="guest-details-body">
+                <div class="meta-grid">
+                  <span>رقم الفاتورة: <strong>${escapeHtml(b.invoiceNumber)}</strong></span>
+                  <span>مدة الإقامة: <strong>${escapeHtml(formatNightsLabel(nights))}</strong></span>
+                  <span>تاريخ الدخول: <strong>${escapeHtml(b.checkInDate)}</strong></span>
+                  <span>تاريخ الخروج: <strong>${escapeHtml(b.checkOutDate)}</strong></span>
+                  <span>الإجمالي: <strong>${formatMoney(b.totalAmount)} ريال</strong></span>
+                  <span>العربون: <strong>${formatMoney(b.depositAmount)} ريال</strong></span>
+                  <span>المتبقي: <strong>${formatMoney(b.remainingAmount)} ريال</strong></span>
+                  <span>التأمين: <strong>${formatMoney(b.insuranceAmount)} ريال</strong></span>
+                </div>
 
-            ${b.notes ? `<p style="margin:0 0 12px; font-size:13px; color:#e6decb;">ملاحظات: ${escapeHtml(b.notes)}</p>` : ""}
+                ${b.notes ? `<p style="margin:0 0 12px; font-size:13px; color:#e6decb;">ملاحظات: ${escapeHtml(b.notes)}</p>` : ""}
 
-            <div class="btn-row">
-              <button type="button" class="btn btn-gold" onclick="openInvoiceForBooking('${b.id}')">عرض الفاتورة</button>
-              <button type="button" class="btn btn-whatsapp" onclick="openWhatsappWithBooking('${b.id}')">واتساب</button>
-              <button type="button" class="btn btn-outline" onclick="startEditBooking('${b.id}')">تعديل</button>
-              <button type="button" class="btn btn-danger" onclick="deleteBooking('${b.id}')">حذف</button>
-            </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-gold" onclick="openInvoiceForBooking('${b.id}')">عرض الفاتورة</button>
+                  <button type="button" class="btn btn-whatsapp" onclick="openWhatsappWithBooking('${b.id}')">واتساب</button>
+                  <button type="button" class="btn btn-outline" onclick="startEditBooking('${b.id}')">تعديل</button>
+                  <button type="button" class="btn btn-danger" onclick="deleteBooking('${b.id}')">حذف</button>
+                </div>
+              </div>
+            `
+                : ""
+            }
           </div>
         `;
         })
@@ -1869,8 +1777,8 @@
         .map(
           (b) =>
             `<option value="${b.id}" ${b.id === state.selectedBookingId ? "selected" : ""}>${escapeHtml(
-              b.invoiceNumber
-            )} — ${escapeHtml(b.guestName)} (${escapeHtml(b.checkInDate)})</option>`
+              b.guestName
+            )} — ${escapeHtml(b.invoiceNumber)} (${escapeHtml(b.checkInDate)})</option>`
         )
         .join("");
 
@@ -2095,10 +2003,12 @@
       }
 
       state.selectedBookingId = record.id;
+      state.expandedBookingId = record.id;
       localStorage.setItem(STORAGE_KEYS.SELECTED_ID, record.id);
       saveBookings();
       renderBookingsList();
       resetBookingForm();
+      switchTab("bookings-list");
     });
 
     document.getElementById("settingsForm").addEventListener("submit", (e) => {
