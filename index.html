@@ -291,7 +291,7 @@
 
     .btn-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 8px;
     }
 
@@ -531,33 +531,6 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
       white-space: nowrap;
     }
-
-    @media print {
-      body {
-        background: #ffffff;
-        padding: 0;
-      }
-      .topbar, .no-print, .toast, .app-footer {
-        display: none !important;
-      }
-      .container, .card {
-        margin: 0;
-        padding: 0;
-        border: none;
-        box-shadow: none;
-        background: transparent;
-      }
-      .panel {
-        display: none !important;
-      }
-      #panel-invoice {
-        display: block !important;
-      }
-      .invoice-sheet {
-        max-width: 100%;
-        border: 2px solid #c59b38;
-      }
-    }
   </style>
 </head>
 <body>
@@ -664,16 +637,15 @@
     </section>
 
     <section id="panel-invoice" class="panel">
-      <div class="card no-print">
+      <div class="card">
         <h2 class="card-title">إجراءات الفاتورة والواتساب</h2>
         <div class="field">
           <label for="invoiceBookingSelect">اختر الحجز لعرض فاتورته</label>
           <select id="invoiceBookingSelect"></select>
         </div>
         <div class="btn-row">
-          <button type="button" class="btn btn-gold" id="btnPrintPdf">طباعة / حفظ PDF</button>
-          <button type="button" class="btn btn-whatsapp" id="btnSendWhatsappText">إرسال التفاصيل عبر واتساب</button>
-          <button type="button" class="btn btn-outline" id="btnOpenWaChat">فتح محادثة الزائر</button>
+          <button type="button" class="btn btn-whatsapp" id="btnSendPdfWhatsapp">إرسال فاتورة PDF بالواتساب</button>
+          <button type="button" class="btn btn-gold" id="btnSendWhatsappText">إرسال التفاصيل نصياً</button>
           <button type="button" class="btn btn-outline" id="btnCopyMessage">نسخ نص الرسالة</button>
         </div>
       </div>
@@ -800,7 +772,7 @@
       clearTimeout(showToast._timer);
       showToast._timer = setTimeout(() => {
         el.style.display = "none";
-      }, 2500);
+      }, 2800);
     }
 
     function loadBookings() {
@@ -915,6 +887,304 @@
       const text = encodeURIComponent(buildWhatsappMessage(booking, state.settings));
       const url = `https://wa.me/${phone}?text=${text}`;
       window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    /* توليد ملف PDF حقيقي متوافق مع العربية والآيفون عبر Canvas -> PDF A4 */
+    function renderInvoiceToPngDataUrl(booking, settings) {
+      const scale = 2;
+      const w = 794;
+      const h = 1123;
+      const canvas = document.createElement("canvas");
+      canvas.width = w * scale;
+      canvas.height = h * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(scale, scale);
+
+      // خلفية الفاتورة الورقية وإطار ذهبي
+      ctx.fillStyle = "#faf7f0";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "#c59b38";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(20, 20, w - 40, h - 40);
+
+      // ترويسة داكنة
+      ctx.fillStyle = "#14120d";
+      ctx.fillRect(23, 23, w - 46, 125);
+
+      ctx.fillStyle = "#f5d076";
+      ctx.textAlign = "right";
+      ctx.font = "bold 30px Tahoma, Arial, sans-serif";
+      ctx.fillText((settings.resortName || "استراحة").trim(), w - 50, 72);
+
+      ctx.fillStyle = "#f6efe0";
+      ctx.font = "17px Tahoma, Arial, sans-serif";
+      const phonePart = settings.phoneNumber ? `  |  جوال الاستراحة: ${settings.phoneNumber}` : "";
+      ctx.fillText(`فاتورة حجز رقم: ${booking.invoiceNumber}${phonePart}`, w - 50, 112);
+
+      let y = 185;
+
+      function drawSectionTitle(title) {
+        ctx.fillStyle = "#8a6414";
+        ctx.font = "bold 20px Tahoma, Arial, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(title, w - 50, y);
+        ctx.strokeStyle = "#d5b974";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(50, y + 10);
+        ctx.lineTo(w - 50, y + 10);
+        ctx.stroke();
+        y += 38;
+      }
+
+      drawSectionTitle("بيانات الزائر والحجز");
+
+      const infoRows = [
+        `اسم الزائر: ${booking.guestName}`,
+        `رقم الجوال: ${booking.guestPhone}`,
+        `تاريخ الدخول: ${booking.checkInDate}     —     تاريخ الخروج: ${booking.checkOutDate}`
+      ];
+
+      ctx.fillStyle = "#1b1915";
+      ctx.font = "18px Tahoma, Arial, sans-serif";
+      infoRows.forEach((line) => {
+        ctx.fillText(line, w - 50, y);
+        y += 32;
+      });
+
+      y += 14;
+      drawSectionTitle("تفاصيل المبالغ المالية");
+
+      const moneyRows = [
+        ["إجمالي مبلغ الحجز", `${formatMoney(booking.totalAmount)} ريال`],
+        ["مبلغ العربون المدفوع", `${formatMoney(booking.depositAmount)} ريال`],
+        ["المبلغ المتبقي عند الدخول", `${formatMoney(booking.remainingAmount)} ريال`],
+        ["مبلغ التأمين المسترد", `${formatMoney(booking.insuranceAmount)} ريال`]
+      ];
+
+      const tableX = 50;
+      const tableW = w - 100;
+      const rowH = 46;
+
+      moneyRows.forEach(([label, val], idx) => {
+        ctx.fillStyle = idx % 2 === 0 ? "#fffdf9" : "#f1e8d2";
+        ctx.fillRect(tableX, y, tableW, rowH);
+        ctx.strokeStyle = "#d5b974";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(tableX, y, tableW, rowH);
+
+        ctx.fillStyle = "#1b1915";
+        ctx.font = "18px Tahoma, Arial, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(label, tableX + tableW - 16, y + 29);
+
+        ctx.font = "bold 18px Tahoma, Arial, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(val, tableX + 16, y + 29);
+
+        y += rowH;
+      });
+
+      y += 28;
+      drawSectionTitle("موقع الاستراحة على الخرائط (اللوكيشن)");
+      ctx.fillStyle = settings.mapsUrl ? "#0b57d0" : "#5c5342";
+      ctx.font = "16px Tahoma, Arial, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(
+        settings.mapsUrl && settings.mapsUrl.trim()
+          ? settings.mapsUrl.trim()
+          : "لم يتم تحديد رابط الموقع في الإعدادات",
+        w - 50,
+        y
+      );
+      y += 42;
+
+      const notesCombined = [
+        booking.notes?.trim() ? `ملاحظات إضافية: ${booking.notes.trim()}` : "",
+        settings.termsText?.trim() ? `شروط الحجز: ${settings.termsText.trim()}` : ""
+      ]
+        .filter(Boolean)
+        .join("\n");
+
+      if (notesCombined) {
+        drawSectionTitle("ملاحظات وشروط الحجز");
+        ctx.fillStyle = "#1b1915";
+        ctx.font = "16.5px Tahoma, Arial, sans-serif";
+        ctx.textAlign = "right";
+
+        const paragraphs = notesCombined.split("\n");
+        paragraphs.forEach((para) => {
+          const words = para.split(" ");
+          let currentLine = "";
+          for (let i = 0; i < words.length; i++) {
+            const testLine = currentLine ? `${currentLine} ${words[i]}` : words[i];
+            if (ctx.measureText(testLine).width > tableW - 10) {
+              ctx.fillText(currentLine, w - 50, y);
+              y += 28;
+              currentLine = words[i];
+            } else {
+              currentLine = testLine;
+            }
+          }
+          if (currentLine) {
+            ctx.fillText(currentLine, w - 50, y);
+            y += 30;
+          }
+        });
+      }
+
+      // تذييل الفاتورة وحقوق التصميم المقفلة
+      ctx.fillStyle = "#f7f2e6";
+      ctx.fillRect(23, h - 98, w - 46, 75);
+      ctx.strokeStyle = "#e6dbc2";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(23, h - 98);
+      ctx.lineTo(w - 23, h - 98);
+      ctx.stroke();
+
+      ctx.fillStyle = "#5c5342";
+      ctx.textAlign = "center";
+      ctx.font = "15px Tahoma, Arial, sans-serif";
+      ctx.fillText("تم إصدار الفاتورة إلكترونياً عبر نظام إدارة الاستراحة", w / 2, h - 66);
+
+      ctx.font = "bold 15px Tahoma, Arial, sans-serif";
+      ctx.fillText(LOCKED_DESIGN_CREDIT.text, w / 2, h - 40);
+
+      return canvas.toDataURL("image/jpeg", 0.92);
+    }
+
+    function createPdfBlobFromJpegDataUrl(jpegDataUrl) {
+      const base64 = jpegDataUrl.split(",")[1];
+      const binaryStr = atob(base64);
+      const jpgLen = binaryStr.length;
+      const jpgBytes = new Uint8Array(jpgLen);
+      for (let i = 0; i < jpgLen; i++) {
+        jpgBytes[i] = binaryStr.charCodeAt(i);
+      }
+
+      // أبعاد صفحة A4 بالنقاط (595.28 x 841.89)
+      const pageW = 595.28;
+      const pageH = 841.89;
+      const encoder = new TextEncoder();
+      const chunks = [];
+      let totalLen = 0;
+
+      function pushBytes(arr) {
+        chunks.push(arr);
+        totalLen += arr.length;
+      }
+
+      function pushStr(str) {
+        pushBytes(encoder.encode(str));
+      }
+
+      const offsets = [0];
+
+      function startObj(id) {
+        offsets[id] = totalLen;
+        pushStr(`${id} 0 obj\n`);
+      }
+
+      function endObj() {
+        pushStr(`endobj\n`);
+      }
+
+      pushStr(`%PDF-1.4\n`);
+
+      startObj(1);
+      pushStr(`<< /Type /Catalog /Pages 2 0 R >>\n`);
+      endObj();
+
+      startObj(2);
+      pushStr(`<< /Type /Pages /Kids [3 0 R] /Count 1 >>\n`);
+      endObj();
+
+      startObj(3);
+      pushStr(
+        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\n`
+      );
+      endObj();
+
+      const imgW = 1588;
+      const imgH = 2246;
+      startObj(4);
+      pushStr(
+        `<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgLen} >>\nstream\n`
+      );
+      pushBytes(jpgBytes);
+      pushStr(`\nendstream\n`);
+      endObj();
+
+      const contentStream = `q\n${pageW} 0 0 ${pageH} 0 0 cm\n/Im0 Do\nQ\n`;
+      const contentBytes = encoder.encode(contentStream);
+      startObj(5);
+      pushStr(`<< /Length ${contentBytes.length} >>\nstream\n`);
+      pushBytes(contentBytes);
+      pushStr(`endstream\n`);
+      endObj();
+
+      const xrefOffset = totalLen;
+      pushStr(`xref\n0 6\n`);
+      pushStr(`0000000000 65535 f \n`);
+      for (let i = 1; i <= 5; i++) {
+        pushStr(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+      }
+      pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+
+      return new Blob(chunks, { type: "application/pdf" });
+    }
+
+    async function sendInvoicePdfWhatsapp() {
+      const booking = state.bookings.find((b) => b.id === state.selectedBookingId);
+      if (!booking) {
+        showToast("اختر حجزاً أولاً");
+        return;
+      }
+
+      try {
+        showToast("جاري تجهيز ملف PDF...");
+        const jpegUrl = renderInvoiceToPngDataUrl(booking, state.settings);
+        const pdfBlob = createPdfBlobFromJpegDataUrl(jpegUrl);
+        const fileName = `فاتورة-${booking.invoiceNumber}.pdf`;
+        const pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
+        const summaryText = buildWhatsappMessage(booking, state.settings);
+
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          await navigator.share({
+            title: `فاتورة ${booking.invoiceNumber}`,
+            text: summaryText,
+            files: [pdfFile]
+          });
+          showToast("تم فتح نافذة المشاركة لإرسال PDF عبر واتساب");
+          return;
+        }
+
+        // بديل في حال عدم دعم المشاركة المباشرة للملفات في المتصفح
+        const url = URL.createObjectURL(pdfBlob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+        showToast("تم تحميل ملف PDF، افتح واتساب وأرفقه للزائر");
+        const phone = normalizeSaPhone(booking.guestPhone);
+        if (phone) {
+          setTimeout(() => {
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(summaryText)}`, "_blank", "noopener,noreferrer");
+          }, 600);
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          showToast("تم إلغاء الإرسال");
+        } else {
+          showToast("تعذر إنشاء ملف PDF، جرب إرسال التفاصيل نصياً");
+        }
+      }
     }
 
     function renderHeaderAndSettingsForm() {
@@ -1215,23 +1485,10 @@
       renderInvoiceSelectorAndPreview();
     });
 
-    document.getElementById("btnPrintPdf").addEventListener("click", () => {
-      window.print();
-    });
+    document.getElementById("btnSendPdfWhatsapp").addEventListener("click", sendInvoicePdfWhatsapp);
 
     document.getElementById("btnSendWhatsappText").addEventListener("click", () => {
       if (state.selectedBookingId) openWhatsappWithBooking(state.selectedBookingId);
-    });
-
-    document.getElementById("btnOpenWaChat").addEventListener("click", () => {
-      const booking = state.bookings.find((b) => b.id === state.selectedBookingId);
-      if (!booking) return;
-      const phone = normalizeSaPhone(booking.guestPhone);
-      if (!phone) {
-        showToast("أدخل رقم جوال الزائر أولاً");
-        return;
-      }
-      window.open(`https://wa.me/${phone}`, "_blank", "noopener,noreferrer");
     });
 
     document.getElementById("btnCopyMessage").addEventListener("click", async () => {
